@@ -65,7 +65,9 @@ h2{font-size:clamp(28px,3.6vw,42px);line-height:1.12;letter-spacing:-.8px;margin
 
 .fitter{text-align:center}
 .fitter .lead{margin:0 auto}
-.cta{background:#111;color:#fff;text-align:center}
+.cta{position:relative;color:#fff;text-align:center;background:#111 url(img/cta.jpg) center 40%/cover no-repeat;padding:140px 0}
+.cta:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.cta .wrap{position:relative}
 .cta h2{color:#fff}
 .cta .lead{color:rgba(255,255,255,.75);margin:0 auto 32px}
 

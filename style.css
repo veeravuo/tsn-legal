@@ -70,9 +70,11 @@ h2{font-size:clamp(28px,3.6vw,42px);line-height:1.12;letter-spacing:-.8px;margin
 .cta .lead{color:rgba(255,255,255,.75);margin:0 auto 32px}
 
 /* Footer */
-footer{border-top:1px solid var(--line);padding:40px 0 56px;font-size:14px;color:var(--muted)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
-footer nav a{color:var(--ink);text-decoration:none;margin-right:22px;font-weight:600}
+footer{background:var(--green);padding:44px 0 56px;font-size:14px;color:rgba(255,255,255,.8)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center;justify-content:space-between}
+footer .brand span{color:#fff}
+footer a{color:#fff}
+footer nav a{color:#fff;text-decoration:none;margin-right:22px;font-weight:600}
 
 /* Legal pages */
 .doc{max-width:740px;margin:0 auto;padding:56px 24px 80px}

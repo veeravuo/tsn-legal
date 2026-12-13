@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "3275P7AF9Z.com.veeravuo.tsn",
+        "appIDs": ["3275P7AF9Z.com.veeravuo.tsn"],
+        "paths": ["/horse", "/horse.html", "/horse/*"],
+        "components": [
+          { "/": "/horse" },
+          { "/": "/horse.html" },
+          { "/": "/horse/*" }
+        ]
+      }
+    ]
+  }
+}

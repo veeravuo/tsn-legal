@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Saddle Network</title>
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="The Saddle Network">
+<meta property="og:image" content="https://thesaddlenetwork.com/img/icon-180.png">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#111;background:#fff;-webkit-font-smoothing:antialiased}
+.bar{background:#005232;padding:18px 20px}
+.bar a{display:inline-block}
+.bar img{width:84px;height:auto;display:block}
+main{max-width:480px;margin:0 auto;padding:28px 20px 48px}
+.who{display:flex;align-items:center;gap:14px}
+.pic{width:56px;height:56px;border-radius:28px;object-fit:cover;flex:none;background:#ececec;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:24px;color:#3f3f3f}
+h1{margin:0;font-size:28px;line-height:32px;font-weight:700}
+.line{margin:3px 0 0;font-size:14px;color:#6b6b6b}
+.back{margin-top:22px;background:#1c1c1c;border-radius:12px;padding:20px 16px}
+.back svg{display:block;width:100%;height:auto}
+.cta{margin-top:24px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.btn{width:100%;height:52px;border-radius:26px;background:#111;color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.small{margin:0;font-size:13px;color:#6b6b6b}
+.wait{color:#6b6b6b;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="bar"><a href="./"><img src="img/logo-white.png" alt="The Saddle Network"></a></header>
+<main>
+<p class="wait" id="wait">Loading…</p>
+<div id="horse" hidden>
+<div class="who"><div id="pic" class="pic" aria-hidden="true"></div><div><h1 id="name"></h1><p class="line" id="line"></p></div></div>
+<div class="back" id="back" hidden></div>
+</div>
+<h1 id="missing" hidden>Horse not found</h1>
+<div class="cta">
+<a class="btn" href="https://apps.apple.com/app/id6846205767">Compare with your horse</a>
+<p class="small">Free · iPhone X or newer with Face ID</p>
+</div>
+</main>
+<script>
+(function () {
+  var URL_ = 'https://wbhfqqcefnztfmyjuyfz.supabase.co';
+  var KEY = 'sb_publishable_EB4ea8seFeKOtRejMNKPww_I41PngZa';
+  var $ = function (id) { return document.getElementById(id); };
+  var id = new URLSearchParams(location.search).get('h') || '';
+  var missing = function () { $('wait').hidden = true; $('missing').hidden = false; };
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return missing();
+
+  fetch(URL_ + '/rest/v1/rpc/shared_horse', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: id }) })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      var h = rows && rows[0];
+      if (!h || !h.name) return missing();
+      var name = String(h.name).slice(0, 40);
+      document.title = name + ' · The Saddle Network';
+      $('name').textContent = name;
+      var age = h.year_of_birth ? new Date().getFullYear() - h.year_of_birth : 0;
+      $('line').textContent = [h.height_cm ? h.height_cm + ' cm' : '', h.breed ? String(h.breed).slice(0, 60) : '', age > 0 ? age + ' years' : ''].filter(Boolean).join(' · ');
+      $('pic').textContent = name.charAt(0);
+      if (h.photo_path) photo(h.photo_path);
+      var pts = h.shape && h.shape.points;
+      if (ok(pts)) { $('back').appendChild(draw(pts)); $('back').hidden = false; }
+      $('wait').hidden = true; $('horse').hidden = false;
+    })
+    .catch(missing);
+
+  function photo(path) {
+    fetch(URL_ + '/storage/v1/object/sign/photos/' + path.split('/').map(encodeURIComponent).join('/'), { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 3600 }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var u = d && (d.signedURL || d.signedUrl);
+        if (!u) return;
+        var img = document.createElement('img');
+        img.className = 'pic'; img.alt = '';
+        img.src = URL_ + '/storage/v1' + u;
+        img.onload = function () { $('pic').replaceWith(img); };
+      }).catch(function () {});
+  }
+
+  function ok(p) {
+    return Array.isArray(p) && p.length > 1 && p.length <= 40 && p.every(function (c) { return Array.isArray(c) && c.length > 1 && c.length <= 40 && c.every(function (q) { return Array.isArray(q) && q.length >= 3 && q.slice(0, 3).every(isFinite); }); });
+  }
+
+  // The back seen from the side and above, drawn like the app's 3D view: cut lines across the back over a tinted surface.
+  function draw(p) {
+    var yaw = -0.62, pitch = 0.42, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var n = 0, mx = 0, my = 0, mz = 0;
+    p.forEach(function (c) { c.forEach(function (q) { mx += q[0]; my += q[1]; mz += q[2]; n++; }); });
+    mx /= n; my /= n; mz /= n;
+    var P = p.map(function (c) { return c.map(function (q) {
+      var x = q[0] - mx, y = q[1] - my, z = q[2] - mz;
+      var X = x * cy + z * sy, Z = -x * sy + z * cy;
+      return { x: X, y: -(y * cp - Z * sp), d: y * sp + Z * cp };
+    }); });
+    var xs = [], ys = [];
+    P.forEach(function (c) { c.forEach(function (q) { xs.push(q.x); ys.push(q.y); }); });
+    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
+    var pad = 4, W = x1 - x0 + pad * 2, H = y1 - y0 + pad * 2;
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', (x0 - pad) + ' ' + (y0 - pad) + ' ' + W + ' ' + H);
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Back shape');
+    var quads = [];
+    for (var i = 0; i < P.length - 1; i++) for (var j = 0; j < Math.min(P[i].length, P[i + 1].length) - 1; j++) {
+      var a = P[i][j], b = P[i][j + 1], c = P[i + 1][j + 1], d = P[i + 1][j];
+      quads.push({ pts: [a, b, c, d], d: (a.d + b.d + c.d + d.d) / 4 });
+    }
+    quads.sort(function (u, v) { return u.d - v.d; });
+    var sw = Math.max(W, H) / 300;
+    quads.forEach(function (q) {
+      var e = document.createElementNS(NS, 'polygon');
+      e.setAttribute('points', q.pts.map(function (o) { return o.x.toFixed(2) + ',' + o.y.toFixed(2); }).join(' '));
+      e.setAttribute('fill', 'rgba(122,206,196,0.55)'); e.setAttribute('stroke', 'rgba(122,206,196,0.55)'); e.setAttribute('stroke-width', sw * 0.5);
+      svg.appendChild(e);
+    });
+    P.forEach(function (c) {
+      var e = document.createElementNS(NS, 'polyline');
+      e.setAttribute('points', c.map(function (o) { return o.x.toFixed(2) + ',' + o.y.toFixed(2); }).join(' '));
+      e.setAttribute('fill', 'none'); e.setAttribute('stroke', 'rgba(255,255,255,0.7)'); e.setAttribute('stroke-width', sw);
+      svg.appendChild(e);
+    });
+    return svg;
+  }
+})();
+</script>
+</body>
+</html>

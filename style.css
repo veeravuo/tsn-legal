@@ -125,3 +125,24 @@ footer nav a:hover{text-decoration:underline}
   footer .frow{flex-direction:column;align-items:flex-start}
 }
 .doc .eyebrow{color:var(--green);font-size:14px;line-height:1.4;font-weight:500}
+
+/* Testimonial */
+.quote{padding:0 0 var(--s8)}
+.qcard{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:var(--s6);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s6);align-items:center}
+.pair{display:flex;align-items:flex-start;justify-content:center;gap:var(--s2)}
+.horse{display:flex;flex-direction:column;align-items:center;gap:var(--s1)}
+.horse span{font-size:15px;font-weight:600}
+.hp{width:132px;height:132px;border-radius:50%;overflow:hidden;background:#e4e6e3;color:#4a504d;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:600;box-shadow:0 0 0 4px #fff,0 8px 24px rgba(0,0,0,.08)}
+.hp img{width:100%;height:100%;object-fit:cover;display:block}
+.score{align-self:center;margin-bottom:28px;white-space:nowrap;background:var(--green);color:#fff;font-size:14px;font-weight:700;padding:8px 14px;border-radius:999px}
+.qcard blockquote{margin:0}
+.qcard blockquote p{font-size:22px;line-height:1.5;letter-spacing:-.01em;margin:0 0 var(--s2);color:var(--ink)}
+.qcard figcaption{margin-top:var(--s3);display:flex;flex-direction:column;font-size:15px;line-height:1.4}
+.qcard figcaption span{color:var(--muted)}
+@media (max-width:860px){
+.qcard{grid-template-columns:1fr;padding:var(--s4) var(--s3);gap:var(--s4)}
+.hp{width:88px;height:88px;font-size:30px}
+.pair{gap:var(--s1)}
+.score{font-size:12px;padding:5px 10px;margin-bottom:24px}
+.qcard blockquote p{font-size:18px}
+}

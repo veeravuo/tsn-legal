@@ -59,6 +59,25 @@
 </div>
 </section>
 
+<section class="quote">
+<div class="wrap">
+<figure class="qcard">
+<div class="pair" aria-label="Mini and Lampard, 96% similar">
+<div class="horse"><div class="hp" data-horse="f8fcb95f-0c7c-408f-a9fe-99cba6b579fd">M</div><span>Mini</span></div>
+<div class="score">96% similar</div>
+<div class="horse"><div class="hp" data-horse="7c0afff4-687a-4c80-96c9-0d4b3b03bf57">L</div><span>Lampard</span></div>
+</div>
+<div class="qtext">
+<blockquote>
+<p>“Two of our horses, Mini and Lampard matched at 96% in The Saddle Network, and they actually do use the same dressage saddle!</p>
+<p>It's exciting to see how similar back shapes can translate into shared saddle experiences. I think this is a really promising tool for horse owners.”</p>
+</blockquote>
+<figcaption><strong>Katarina Zakrajšek</strong><span>Ranč Vihra</span></figcaption>
+</div>
+</figure>
+</div>
+</section>
+
 <section class="cta">
 <div class="wrap">
 <h2>Every horse makes the network better</h2>
@@ -76,5 +95,30 @@
 <div class="fbot">© 2026 The Saddle Network · <a href="mailto:contact@thesaddlenetwork.com">contact@thesaddlenetwork.com</a></div>
 </div>
 </footer>
+<script>
+// The two horses' profile photos in the testimonial, loaded from the app's database (the letters stay if a photo can't load)
+(function () {
+  var U = 'https://wbhfqqcefnztfmyjuyfz.supabase.co', K = 'sb_publishable_EB4ea8seFeKOtRejMNKPww_I41PngZa';
+  var H = { apikey: K, 'Content-Type': 'application/json' };
+  document.querySelectorAll('.hp[data-horse]').forEach(function (el) {
+    fetch(U + '/rest/v1/rpc/shared_horse', { method: 'POST', headers: H, body: JSON.stringify({ p_id: el.getAttribute('data-horse') }) })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var p = rows && rows[0] && rows[0].photo_path;
+        if (!p) return null;
+        return fetch(U + '/storage/v1/object/sign/photos/' + p.split('/').map(encodeURIComponent).join('/'), { method: 'POST', headers: H, body: JSON.stringify({ expiresIn: 3600 }) }).then(function (r) { return r.ok ? r.json() : null; });
+      })
+      .then(function (d) {
+        var u = d && (d.signedURL || d.signedUrl);
+        if (!u) return;
+        var img = new Image();
+        img.alt = '';
+        img.onload = function () { el.textContent = ''; el.appendChild(img); };
+        img.src = U + '/storage/v1' + u;
+      })
+      .catch(function () {});
+  });
+})();
+</script>
 </body>
 </html>

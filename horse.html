@@ -28,8 +28,8 @@ main{max-width:480px;margin:0 auto;padding:28px 20px 48px}
 .pic{width:56px;height:56px;border-radius:28px;object-fit:cover;flex:none;background:#ececec;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:24px;color:#3f3f3f}
 h1{margin:0;font-size:28px;line-height:32px;font-weight:700}
 .line{margin:3px 0 0;font-size:14px;color:#6b6b6b}
-.back{margin-top:22px;background:#1c1c1c;border-radius:12px;padding:20px 16px}
-.back svg{display:block;width:100%;height:auto}
+.back{margin-top:22px;background:#1c1c1c;border-radius:12px;padding:18px 18px 24px}
+.back iframe{display:block;width:100%;height:250px;border:0;background:transparent;pointer-events:none}
 .cta{margin-top:24px;display:flex;flex-direction:column;gap:12px;align-items:center}
 .btn{width:100%;height:52px;border-radius:26px;background:#111;color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .small{margin:0;font-size:13px;color:#6b6b6b}
@@ -51,6 +51,7 @@ h1{margin:0;font-size:28px;line-height:32px;font-weight:700}
 <p class="small">Free · iPhone X or newer with Face ID</p>
 </div>
 </main>
+<script src="viewer3d.js"></script>
 <script>
 (function () {
   var URL_ = 'https://wbhfqqcefnztfmyjuyfz.supabase.co';
@@ -73,7 +74,7 @@ h1{margin:0;font-size:28px;line-height:32px;font-weight:700}
       $('pic').textContent = name.charAt(0);
       if (h.photo_path) photo(h.photo_path);
       var pts = h.shape && h.shape.points;
-      if (ok(pts)) { $('back').appendChild(draw(pts)); $('back').hidden = false; }
+      if (ok(pts)) { $('back').appendChild(view(pts)); $('back').hidden = false; }
       $('wait').hidden = true; $('horse').hidden = false;
     })
     .catch(missing);
@@ -95,44 +96,14 @@ h1{margin:0;font-size:28px;line-height:32px;font-weight:700}
     return Array.isArray(p) && p.length > 1 && p.length <= 40 && p.every(function (c) { return Array.isArray(c) && c.length > 1 && c.length <= 40 && c.every(function (q) { return Array.isArray(q) && q.length >= 3 && q.slice(0, 3).every(isFinite); }); });
   }
 
-  // The back seen from the side and above, drawn like the app's 3D view: cut lines across the back over a tinted surface.
-  function draw(p) {
-    var yaw = -0.62, pitch = 0.42, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    var n = 0, mx = 0, my = 0, mz = 0;
-    p.forEach(function (c) { c.forEach(function (q) { mx += q[0]; my += q[1]; mz += q[2]; n++; }); });
-    mx /= n; my /= n; mz /= n;
-    var P = p.map(function (c) { return c.map(function (q) {
-      var x = q[0] - mx, y = q[1] - my, z = q[2] - mz;
-      var X = x * cy + z * sy, Z = -x * sy + z * cy;
-      return { x: X, y: -(y * cp - Z * sp), d: y * sp + Z * cp };
-    }); });
-    var xs = [], ys = [];
-    P.forEach(function (c) { c.forEach(function (q) { xs.push(q.x); ys.push(q.y); }); });
-    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
-    var pad = 4, W = x1 - x0 + pad * 2, H = y1 - y0 + pad * 2;
-    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', (x0 - pad) + ' ' + (y0 - pad) + ' ' + W + ' ' + H);
-    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Back shape');
-    var quads = [];
-    for (var i = 0; i < P.length - 1; i++) for (var j = 0; j < Math.min(P[i].length, P[i + 1].length) - 1; j++) {
-      var a = P[i][j], b = P[i][j + 1], c = P[i + 1][j + 1], d = P[i + 1][j];
-      quads.push({ pts: [a, b, c, d], d: (a.d + b.d + c.d + d.d) / 4 });
-    }
-    quads.sort(function (u, v) { return u.d - v.d; });
-    var sw = Math.max(W, H) / 300;
-    quads.forEach(function (q) {
-      var e = document.createElementNS(NS, 'polygon');
-      e.setAttribute('points', q.pts.map(function (o) { return o.x.toFixed(2) + ',' + o.y.toFixed(2); }).join(' '));
-      e.setAttribute('fill', 'rgba(122,206,196,0.55)'); e.setAttribute('stroke', 'rgba(122,206,196,0.55)'); e.setAttribute('stroke-width', sw * 0.5);
-      svg.appendChild(e);
-    });
-    P.forEach(function (c) {
-      var e = document.createElementNS(NS, 'polyline');
-      e.setAttribute('points', c.map(function (o) { return o.x.toFixed(2) + ',' + o.y.toFixed(2); }).join(' '));
-      e.setAttribute('fill', 'none'); e.setAttribute('stroke', 'rgba(255,255,255,0.7)'); e.setAttribute('stroke-width', sw);
-      svg.appendChild(e);
-    });
-    return svg;
+  // The same 3D view as in the app (the back turned slightly, cut lines and the dots along the back line), shown still.
+  function view(p) {
+    var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(p)).split('__OV__').join('null').split('__CUT__').join('1')
+      .split('__HINT__').join('""').split('__PHOTO__').join('null').split('__UV__').join('null');
+    var f = document.createElement('iframe');
+    f.title = 'Back shape';
+    f.setAttribute('srcdoc', html);
+    return f;
   }
 })();
 </script>

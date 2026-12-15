@@ -89,7 +89,7 @@ footer nav a:hover{text-decoration:underline}
 
 /* Text pages */
 .doc{max-width:720px;margin:0 auto;padding:var(--s7) var(--gut) var(--s8)}
-.doc h1{font-size:44px;line-height:1.1;letter-spacing:-.028em;margin-bottom:var(--s5)}
+.doc h1{font-size:38px;line-height:1.1;letter-spacing:-.025em;margin-bottom:var(--s5)}
 .doc h2{font-size:22px;line-height:1.3;letter-spacing:-.014em;margin:var(--s6) 0 var(--s2)}
 .doc p,.doc li{font-size:16px;line-height:1.7;color:#2c302e}
 .doc p{margin:0 0 var(--s2)}

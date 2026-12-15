@@ -37,22 +37,22 @@
 <p class="lead">Find saddle recommendations that are most relevant for you. The Saddle Network connects 3D back scans with real horses and the saddles they use – so you can browse models that are actually used by horses similar to yours.</p>
 </div>
 <div class="cards">
-<article class="card">
+<article class="card reveal">
 <div class="phone scanphone"><img src="img/scan.jpg" alt="An iPhone held screen down just above a horse’s back, mid-scan" loading="lazy" width="795" height="1100"></div>
 <h3>A 3D scan of your horse’s back</h3>
 <p>The scan uses the same sensor as Face ID. Thousands of invisible infrared points measure your horse’s back as you lift the phone, and turn it into an accurate 3D shape in seconds.</p>
 </article>
-<article class="card">
+<article class="card reveal">
 <div class="phone"><img src="img/find.jpg" alt="Saddle search results for Aikos, with Svala 93% similar" loading="lazy" width="600" height="1240"></div>
 <h3>Find saddles through similar backs</h3>
 <p>Browse horses ranked by how closely their 3D back shapes match yours, and see which saddle models their owners use. Every horse added to the network brings another back shape and another set of experiences into the picture.</p>
 </article>
-<article class="card">
+<article class="card reveal">
 <div class="phone"><img src="img/compare.jpg" alt="Two horse backs compared in 3D with 87% similarity" loading="lazy" width="600" height="1240"></div>
 <h3>Compare back shapes</h3>
 <p>Open another horse’s profile to compare its back with yours in 3D. Explore the shapes from different angles, see where they align and where they differ.</p>
 </article>
-<article class="card">
+<article class="card reveal">
 <div class="phone"><img src="img/twin.jpg" alt="A horse back in 3D with side and cross-section views" loading="lazy" width="600" height="1240"></div>
 <h3>Track topline development</h3>
 <p>Every scan creates a 3D representation of your horse’s back. With regular scans you can track topline development over time.</p>
@@ -64,7 +64,7 @@
 <section class="quote" aria-label="What riders say">
 <div class="wrap">
 <div class="qtrack">
-<figure class="qcard">
+<figure class="qcard reveal">
 <div class="pair" aria-label="Mini and Lampard, 96% similar">
 <div class="duo">
 <div class="hp" data-horse="f8fcb95f-0c7c-408f-a9fe-99cba6b579fd">M</div>
@@ -103,7 +103,11 @@
 <a class="brand" href="./"><img src="img/logo-white.png" alt="The Saddle Network"><span>THE SADDLE NETWORK</span></a>
 <nav><a href="about.html">About</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">App Terms of Use</a><a href="support.html">Support</a></nav>
 </div>
-<div class="fbot">© 2026 The Saddle Network · <a href="mailto:contact@thesaddlenetwork.com">contact@thesaddlenetwork.com</a></div>
+<div class="fbot"><span>© 2026 The Saddle Network · <a href="mailto:contact@thesaddlenetwork.com">contact@thesaddlenetwork.com</a></span>
+<div class="social">
+<a href="https://www.facebook.com/thesaddlenetwork" target="_blank" rel="noopener" aria-label="The Saddle Network on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21z"/></svg></a>
+<a href="https://www.instagram.com/thesaddlenetwork/" target="_blank" rel="noopener" aria-label="The Saddle Network on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+</div></div>
 </div>
 </footer>
 <script>
@@ -136,6 +140,19 @@
 function upd(){var m=t.scrollWidth-t.clientWidth;bs[0].disabled=t.scrollLeft<4;bs[1].disabled=t.scrollLeft>m-4;}
 bs.forEach(function(b){b.addEventListener('click',function(){var c=t.querySelector('.qcard');t.scrollBy({left:(+b.dataset.dir)*(c.offsetWidth+24),behavior:'smooth'});});});
 t.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();})();
+</script>
+<script>
+// Reveal on scroll: each card slides up shortly after the one before it
+(function () {
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js');
+  els.forEach(function (el, i) { if (el.classList.contains('card')) el.style.setProperty('--d', (i % 4) * 0.09 + 's'); });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  els.forEach(function (el) { io.observe(el); });
+})();
 </script>
 </body>
 </html>

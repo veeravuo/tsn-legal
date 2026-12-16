@@ -19,7 +19,26 @@
 </header>
 <main class="doc">
 <h1>Contact us</h1>
-<p>For help or questions about The Saddle Network, email <a href="mailto:contact@thesaddlenetwork.com">contact@thesaddlenetwork.com</a>.</p>
+<p>Questions, problems or ideas: send us a message and we’ll reply by email.</p>
+<form class="contact" id="contact" novalidate>
+<label>Reason for contact
+<select name="reason" required>
+<option value="" selected disabled>Choose a reason</option>
+<option value="app_problem">Problem with the app</option>
+<option value="account_data">My account or data</option>
+<option value="feedback">Feedback or an idea</option>
+<option value="fitter_business">Saddle fitter or business</option>
+<option value="press">Press</option>
+<option value="other">Something else</option>
+</select></label>
+<label>Name<input name="name" autocomplete="name" maxlength="120" required></label>
+<label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+<label>Message<textarea name="message" rows="6" maxlength="5000" required></textarea></label>
+<label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<button class="btn btn-dark" type="submit">Send message</button>
+<p class="form-note">We use your details only to reply to you. See the <a href="privacy.html#contact">Privacy Policy</a>.</p>
+<p class="form-status" id="status" role="status"></p>
+</form>
 <p>You can also report a problem in the app: tap the three dots, then <strong>Report a problem</strong>.</p>
 </main>
 <footer>
@@ -35,5 +54,21 @@
 </div></div>
 </div>
 </footer>
+<script>
+(function(){
+var f=document.getElementById('contact'),st=document.getElementById('status'),b=f.querySelector('button'),t=Date.now();
+f.addEventListener('submit',function(e){
+  e.preventDefault();st.className='form-status';
+  if(!f.checkValidity()){st.textContent='Please choose a reason and fill in your name, email and message.';st.classList.add('err');f.reportValidity&&f.reportValidity();return;}
+  var d=new FormData(f),body={t:t};d.forEach(function(v,k){body[k]=v;});
+  b.disabled=true;b.textContent='Sending…';
+  fetch('https://wbhfqqcefnztfmyjuyfz.supabase.co/functions/v1/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){if(r.status===429)throw 'busy';if(!r.ok)throw 'x';
+    f.reset();st.textContent='Message sent. We’ll reply to your email.';st.classList.add('ok');})
+  .catch(function(x){st.textContent=x==='busy'?'You’ve sent a few messages already. Please try again in an hour.':'Your message couldn’t be sent. Please try again, or email contact@thesaddlenetwork.com.';st.classList.add('err');})
+  .then(function(){b.disabled=false;b.textContent='Send message';});
+});
+})();
+</script>
 </body>
 </html>

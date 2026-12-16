@@ -108,6 +108,7 @@ footer nav a{text-decoration:none;font-weight:500;position:relative}
 .doc th,.doc td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
 .doc th{background:var(--soft);font-weight:600}
 .about p{font-size:18px;line-height:1.7}
+.about-photo{display:block;width:100%;height:auto;border-radius:16px;margin-bottom:var(--s6)}
 .about-head{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s5)}
 .about-head h1{margin:0}
 .about-head .eyebrow{margin-bottom:var(--s1)}

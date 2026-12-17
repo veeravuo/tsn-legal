@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.png">
+<style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,system-ui,sans-serif;color:#111;background:#f6f6f4;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{margin:0 0 4px;font-size:24px}
+h2{margin:32px 0 10px;font-size:18px}
+p{margin:6px 0;font-size:14px;color:#5d625f;line-height:1.45}
+input{width:100%;font:inherit;font-size:16px;border:1px solid #d5d7d4;border-radius:10px;padding:12px 14px;background:#fff}
+button{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:24px;padding:11px 20px;background:#00622D;color:#fff;cursor:pointer}
+button.ghost{background:#e8e9e6;color:#111}
+button.no{background:#fff;color:#a3271b;border:1px solid #e3c2bd}
+button:disabled{opacity:.6}
+.err{color:#a3271b}
+.box{background:#fff;border-radius:16px;padding:20px;margin-top:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
+.stat{background:#fff;border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:13px;color:#5d625f}
+.stat i{font-style:normal;font-size:13px;color:#00622D;font-weight:600}
+.stat.warn b{color:#a35a00}
+.card{background:#fff;border-radius:16px;padding:18px;margin-top:12px}
+.card h3{margin:0;font-size:17px}
+.meta{font-size:13px;color:#5d625f;margin-top:3px}
+.badge{display:inline-block;font-size:13px;font-weight:600;border-radius:20px;padding:4px 10px;margin-top:10px}
+.pass{background:#e3f1e8;color:#00622D}
+.flag{background:#fdeedd;color:#8a4b00}
+.back{margin-top:12px;background:#1c1c1c;border-radius:12px;padding:10px;height:340px}
+.back iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;flex-basis:100%}
+.row .yes{flex:1}
+.tog input{width:auto}
+.msg{border-top:1px solid #ecedea;padding:12px 0}
+.msg:first-child{border-top:0}
+.msg pre{white-space:pre-wrap;font:inherit;font-size:14px;margin:6px 0 0;color:#222}
+.empty{color:#5d625f;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="signin" hidden>
+<h1>Review</h1>
+<p>Sign in with your The Saddle Network account. We’ll email you a code.</p>
+<div class="box">
+<div id="step1">
+<input type="email" id="email" autocomplete="email" placeholder="Your email">
+<div class="row"><button id="send">Send code</button></div>
+</div>
+<div id="step2" hidden>
+<p id="sentto"></p>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email">
+<div class="row"><button id="verify">Sign in</button><button id="again" class="ghost">Use another email</button></div>
+</div>
+<p class="err" id="serr" hidden></p>
+</div>
+</section>
+
+<section id="app" hidden>
+<div class="top"><h1>Review</h1><button id="out" class="ghost">Sign out</button></div>
+<p id="updated"></p>
+<div class="stats" id="stats"></div>
+
+<h2 id="h-pass">Suggested: approve</h2>
+<p>The automatic check found nothing wrong with these. Approve them, or reject any that look wrong.</p>
+<div id="list-pass"></div>
+
+<h2 id="h-flag">Flagged by the check</h2>
+<p>These have a large unseen area or a sudden jump. Have a look before you approve them.</p>
+<div id="list-flag"></div>
+
+<h2>Contact messages, last 14 days</h2>
+<div class="box" id="msgs"></div>
+<p class="err" id="aerr" hidden></p>
+</section>
+</main>
+<script src="viewer3d.js"></script>
+<script>
+(function () {
+  var URL_ = 'https://wbhfqqcefnztfmyjuyfz.supabase.co', KEY = 'sb_publishable_EB4ea8seFeKOtRejMNKPww_I41PngZa';
+  var $ = function (id) { return document.getElementById(id); };
+  var store = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (x) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (x) {} } };
+  var S = store.get('tsn-review-session');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function auth(path, body) {
+    return fetch(URL_ + '/auth/v1/' + path, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); });
+  }
+  function keep(j) { S = { a: j.access_token, r: j.refresh_token, e: Date.now() + (j.expires_in - 60) * 1000 }; store.set('tsn-review-session', S); }
+  function token() {
+    if (!S) return Promise.reject('signin');
+    if (Date.now() < S.e) return Promise.resolve(S.a);
+    return auth('token?grant_type=refresh_token', { refresh_token: S.r }).then(function (j) { keep(j); return S.a; });
+  }
+  function call(body) {
+    return token().then(function (t) {
+      return fetch(URL_ + '/functions/v1/review', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    }).then(function (r) { return r.json().then(function (j) { if (r.status === 401) throw 'signin'; if (r.status === 403) throw 'not_admin'; if (!r.ok) throw j; return j; }); });
+  }
+  function showSignin(msg) {
+    S = null; store.del('tsn-review-session');
+    $('app').hidden = true; $('signin').hidden = false; $('step1').hidden = false; $('step2').hidden = true;
+    $('serr').hidden = !msg; $('serr').textContent = msg || '';
+  }
+
+  $('send').onclick = function () {
+    var em = $('email').value.trim(); $('serr').hidden = true;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('serr').textContent = 'Please enter a valid email address.'; $('serr').hidden = false; return; }
+    $('send').disabled = true;
+    auth('otp', { email: em, create_user: false }).then(function () {
+      $('sentto').textContent = 'We sent a code to ' + em + '.'; $('step1').hidden = true; $('step2').hidden = false; $('code').focus();
+    }).catch(function () { $('serr').textContent = 'The code couldn’t be sent. Check the email address and try again.'; $('serr').hidden = false; })
+      .then(function () { $('send').disabled = false; });
+  };
+  $('verify').onclick = function () {
+    $('verify').disabled = true; $('serr').hidden = true;
+    auth('verify', { type: 'email', email: $('email').value.trim(), token: $('code').value.trim() }).then(function (j) { keep(j); load(); })
+      .catch(function () { $('serr').textContent = 'That code didn’t work. Check it, or send a new one.'; $('serr').hidden = false; })
+      .then(function () { $('verify').disabled = false; });
+  };
+  $('again').onclick = function () { showSignin(''); };
+  $('out').onclick = function () { showSignin(''); };
+
+  function stat(n, label, nw, warn) {
+    return '<div class="stat' + (warn ? ' warn' : '') + '"><b>' + n + '</b><span>' + label + '</span>' + (nw ? ' <i>+' + nw + ' today</i>' : '') + '</div>';
+  }
+  var data = null;
+  var REASONS = { app_problem: 'Problem with the app', account_data: 'My account or data', feedback: 'Feedback or an idea', fitter_business: 'Saddle fitter or business', press: 'Press', other: 'Something else' };
+  function render() {
+    var s = data.stats;
+    $('stats').innerHTML =
+      stat(s.waiting, 'Scans waiting', 0, s.waiting > 0) +
+      stat(s.waiting_flagged, 'of them flagged', 0, s.waiting_flagged > 0) +
+      stat(s.in_search, 'Horses in saddle search') +
+      stat(s.users, 'Users', s.users_new) +
+      stat(s.horses, 'Horses', s.horses_new) +
+      stat(s.saddles, 'Saddles', s.saddles_new) +
+      stat(s.scans, 'Scans', s.scans_new) +
+      stat(s.storage_mb + ' MB', 'Storage of 1,024 MB', 0, s.storage_mb > 800) +
+      stat(s.waitlist_eu, 'EU waitlist') +
+      stat(s.waitlist_android, 'Android waitlist') +
+      stat(s.messages_new, 'New messages today');
+    var pass = data.pending.filter(function (p) { return p.check_result !== 'flag'; }), flag = data.pending.filter(function (p) { return p.check_result === 'flag'; });
+    $('list-pass').innerHTML = pass.length ? '' : '<p class="empty">Nothing here.</p>';
+    $('list-flag').innerHTML = flag.length ? '' : '<p class="empty">Nothing here.</p>';
+    pass.forEach(function (p) { $('list-pass').appendChild(card(p)); });
+    flag.forEach(function (p) { $('list-flag').appendChild(card(p)); });
+    $('msgs').innerHTML = data.messages.length ? data.messages.map(function (m) {
+      return '<div class="msg"><b>' + esc(m.name) + '</b> · ' + esc(m.reason) + ' · <a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a><div class="meta">' + new Date(m.created_at).toLocaleString() + '</div><pre>' + esc(m.message) + '</pre></div>';
+    }).join('') : '<p class="empty">No messages.</p>';
+  }
+  function card(p) {
+    var h = p.horse || {}, el = document.createElement('div'); el.className = 'card';
+    var bits = [h.breed, h.height_cm ? h.height_cm + ' cm' : '', h.year_of_birth ? 'born ' + h.year_of_birth : ''].filter(Boolean).join(' · ');
+    var badge = p.check_result === 'flag'
+      ? '<span class="badge flag">Flagged: ' + esc((p.check_reasons || []).join(', ')) + '</span>'
+      : '<span class="badge pass">Check passed · ' + p.check_unseen_pct + '% unseen · largest jump ' + p.check_max_jump_cm + ' cm</span>';
+    el.innerHTML = '<h3>' + esc(h.name || 'Horse') + '</h3>' +
+      '<div class="meta">' + esc(bits || 'No details') + '</div>' +
+      '<div class="meta">Saddles: ' + esc(p.saddles.length ? p.saddles.join('; ') : 'none yet') + '</div>' +
+      '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + '</div>' + badge +
+      '<div class="back"></div>' +
+      '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label><button class="no">Reject</button><button class="yes">Approve</button></div>';
+    var back = el.querySelector('.back'), tog = el.querySelector('.tog input');
+    function draw() {
+      var pts = (p.shape && p.shape.points) || [];
+      if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
+      var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(pts)).split('__OV__').join('null').split('__CUT__').join('1')
+        .split('__HINT__').join('""').split('__PHOTO__').join('null').split('__UV__').join('null');
+      var f = document.createElement('iframe'); f.title = 'Back shape'; f.setAttribute('srcdoc', html); back.innerHTML = ''; back.appendChild(f);
+    }
+    tog.onchange = draw;
+    if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); draw(); } }, { rootMargin: '300px' }); io.observe(back); } else draw();
+    function act(action) {
+      var bs = el.querySelectorAll('button'); bs.forEach(function (b) { b.disabled = true; });
+      call({ action: action, id: p.id }).then(function () {
+        data.pending = data.pending.filter(function (x) { return x.id !== p.id; });
+        data.stats.waiting--; if (p.check_result === 'flag') data.stats.waiting_flagged--;
+        if (action === 'approve' && p.saddles.length) data.stats.in_search++;
+        render();
+      }).catch(function (e) { bs.forEach(function (b) { b.disabled = false; }); if (e === 'signin') showSignin('Please sign in again.'); else { $('aerr').textContent = 'That didn’t save. Try again.'; $('aerr').hidden = false; } });
+    }
+    el.querySelector('.yes').onclick = function () { act('approve'); };
+    el.querySelector('.no').onclick = function () { act('reject'); };
+    return el;
+  }
+  function load() {
+    $('signin').hidden = true;
+    call({}).then(function (j) {
+      data = j; $('app').hidden = false; $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString() + '. Reload the page for new scans.'; render();
+    }).catch(function (e) {
+      if (e === 'not_admin') showSignin('This account doesn’t have access to the review page.');
+      else if (e === 'signin') showSignin('');
+      else showSignin('Something went wrong loading the page. Try again.');
+    });
+  }
+  if (S) load(); else showSignin('');
+})();
+</script>
+</body>
+</html>

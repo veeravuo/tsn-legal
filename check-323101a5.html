@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan check</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,system-ui,sans-serif;color:#111;background:#fff;-webkit-font-smoothing:antialiased}
+main{max-width:560px;margin:0 auto;padding:24px 18px 48px}
+h1{margin:0 0 4px;font-size:22px}
+p{margin:6px 0;font-size:14px;color:#5d625f;line-height:1.45}
+textarea,input{width:100%;font:inherit;font-size:14px;border:1px solid #d5d7d4;border-radius:10px;padding:10px 12px}
+textarea{height:150px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+button{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:24px;padding:12px 20px;background:#111;color:#fff;cursor:pointer;margin-top:14px}
+button.ghost{background:#efefed;color:#111}
+.out{margin-top:18px;padding:14px;border-radius:12px;background:#f6f6f4;word-break:break-all;font-size:12px}
+.err{color:#b3261e}
+#qr{margin-top:14px}
+#qr img{width:240px;height:240px;image-rendering:pixelated}
+.back{margin-top:16px;background:#1c1c1c;border-radius:12px;padding:12px}
+.back iframe{display:block;width:100%;height:380px;border:0;background:transparent}
+.meta{font-size:13px;color:#5d625f;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:12px}
+.tog input{width:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<!-- Maker: paste a scan, get a link and a QR code -->
+<section id="maker">
+<h1>Scan check</h1>
+<p>Paste a scan from Supabase: a copied row, the shape cell, or the points. You get a link and a QR code that opens the scan in the app's 3D view on your phone.</p>
+<label for="src">Scan</label>
+<textarea id="src" placeholder='Paste here, e.g. a row from the scans table, or {"points": [[[0, 1.2, -16, 1], ...]]}'></textarea>
+<label for="nm">Label (optional)</label>
+<input id="nm" placeholder="e.g. Reia, scan 1">
+<button id="make">Make link</button>
+<p id="err" class="err" hidden></p>
+<div id="res" hidden>
+<div class="out" id="link"></div>
+<div class="row"><button id="copy" class="ghost">Copy link</button><button id="open" class="ghost">Open here</button></div>
+<div id="qr"></div>
+</div>
+</section>
+<!-- Viewer: opened from a link -->
+<section id="viewer" hidden>
+<h1 id="vname">Scan</h1>
+<p class="meta" id="vmeta"></p>
+<label class="tog"><input type="checkbox" id="unseen"> Show points the camera didn’t see (red)</label>
+<div class="back" id="back"></div>
+<p>This is the app’s own 3D view. Points the camera didn’t see are left out, as in the app, unless you show them in red.</p>
+</section>
+</main>
+<script src="viewer3d.js"></script>
+<script src="qrcode.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var BASE = location.origin + location.pathname;
+
+  // Finds the scan points in whatever was pasted: the first [[[ ... ]]] block, bracket-matched.
+  function findPoints(t) {
+    t = t.replace(/""/g, '"'); // a cell copied from a table may have doubled quotes
+    var i = t.indexOf('[[[');
+    if (i < 0) return null;
+    var d = 0;
+    for (var k = i; k < t.length; k++) {
+      if (t[k] === '[') d++;
+      else if (t[k] === ']') { d--; if (d === 0) { try { return JSON.parse(t.slice(i, k + 1)); } catch (e) { return null; } } }
+    }
+    return null;
+  }
+  function ok(p) {
+    return Array.isArray(p) && p.length > 1 && p.length <= 40 && p.every(function (c) { return Array.isArray(c) && c.length > 1 && c.length <= 40 && c.every(function (q) { return Array.isArray(q) && q.length >= 3 && q.slice(0, 3).every(isFinite); }); });
+  }
+  // Packs the points small for the link: heights to 2 decimals, compressed when the browser can.
+  function round(p) { return p.map(function (r) { return r.map(function (q) { return [q[0], Math.round(q[1] * 100) / 100, q[2], q.length > 3 ? q[3] : 1]; }); }); }
+  function b64u(bytes) { var s = ''; bytes.forEach(function (b) { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  async function pack(obj) {
+    var bytes = new TextEncoder().encode(JSON.stringify(obj));
+    if (window.CompressionStream) {
+      var z = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+      return 'z' + b64u(z);
+    }
+    return 'j' + b64u(bytes);
+  }
+  async function unpack(s) {
+    var bytes = unb64u(s.slice(1));
+    if (s[0] === 'z') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  var made = '';
+  $('make').onclick = async function () {
+    $('err').hidden = true; $('res').hidden = true;
+    var p = findPoints($('src').value);
+    if (!ok(p)) { $('err').textContent = 'No scan points found. Paste a row from the scans table, or the shape cell.'; $('err').hidden = false; return; }
+    var dm = $('src').value.match(/\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/);
+    made = BASE + '#' + await pack({ n: $('nm').value.trim(), d: dm ? dm[0] : '', p: round(p) });
+    $('link').textContent = made;
+    $('qr').innerHTML = '';
+    if (window.qrcode) { var q = qrcode(0, 'L'); q.addData(made); q.make(); $('qr').innerHTML = q.createImgTag(4, 8); }
+    $('res').hidden = false;
+  };
+  $('copy').onclick = function () { navigator.clipboard.writeText(made).then(function () { $('copy').textContent = 'Copied'; setTimeout(function () { $('copy').textContent = 'Copy link'; }, 1500); }); };
+  $('open').onclick = function () { location.href = made; location.reload(); };
+
+  // The same 3D view as in the app, interactive. Unseen points (0) can be drawn in red (2), like the app's check view.
+  var shown = null;
+  function draw() {
+    var p = $('unseen').checked ? shown.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); }) : shown;
+    var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(p)).split('__OV__').join('null').split('__CUT__').join('1')
+      .split('__HINT__').join('""').split('__PHOTO__').join('null').split('__UV__').join('null');
+    var f = document.createElement('iframe'); f.title = 'Back shape'; f.setAttribute('srcdoc', html);
+    $('back').innerHTML = ''; $('back').appendChild(f);
+  }
+  $('unseen').onchange = draw;
+
+  if (location.hash.length > 2) {
+    unpack(location.hash.slice(1)).then(function (o) {
+      if (!ok(o.p)) throw 0;
+      shown = o.p;
+      var miss = 0, all = 0; o.p.forEach(function (r) { r.forEach(function (q) { all++; if (q[3] === 0) miss++; }); });
+      $('vname').textContent = o.n || 'Scan';
+      $('vmeta').textContent = (o.d ? o.d + ' UTC · ' : '') + miss + ' of ' + all + ' points not seen by the camera';
+      $('maker').hidden = true; $('viewer').hidden = false; draw();
+    }).catch(function () { $('maker').hidden = false; $('err').textContent = 'This link is broken or incomplete.'; $('err').hidden = false; });
+  }
+})();
+</script>
+</body>
+</html>

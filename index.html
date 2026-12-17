@@ -24,7 +24,7 @@
 <h1>A shared knowledge network for saddle discovery.</h1>
 <p>Discover horses with similar backs through 3D scans. Explore the saddles their owners use and learn from their experiences.</p>
 <a class="btn btn-light" href="https://apps.apple.com/app/id6846205767"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c.02 2.43 2.13 3.24 2.15 3.25-.02.06-.34 1.15-1.11 2.28-.67.98-1.36 1.95-2.45 1.97-1.07.02-1.42-.63-2.64-.63-1.23 0-1.61.61-2.62.65-1.05.04-1.85-1.06-2.52-2.03-1.37-1.99-2.42-5.62-1.01-8.07.7-1.22 1.95-1.99 3.3-2.01 1.03-.02 2 .69 2.63.69.63 0 1.81-.85 3.05-.73.52.02 1.98.21 2.92 1.59-.08.05-1.74 1.02-1.72 3.03M14.37 5.3c.56-.68.93-1.62.83-2.56-.8.03-1.77.53-2.35 1.21-.52.6-.97 1.55-.85 2.47.9.07 1.81-.45 2.37-1.12"/></svg>Download on the App Store</a>
-<small>Free · iPhone X or newer with Face ID<br>Available now outside the EU, coming to EU countries soon</small>
+<small>Free · iPhone X or newer with Face ID<br>Available now outside the EU, coming to EU countries soon · <a href="#waitlist" class="wl-open">Join the EU waitlist</a></small>
 </div>
 </div>
 
@@ -94,7 +94,7 @@
 <h2>Every horse makes the network better</h2>
 <p class="lead">The Saddle Network is free, and every new horse and shared saddle experience makes it better.</p>
 <a class="btn btn-light" href="https://apps.apple.com/app/id6846205767"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c.02 2.43 2.13 3.24 2.15 3.25-.02.06-.34 1.15-1.11 2.28-.67.98-1.36 1.95-2.45 1.97-1.07.02-1.42-.63-2.64-.63-1.23 0-1.61.61-2.62.65-1.05.04-1.85-1.06-2.52-2.03-1.37-1.99-2.42-5.62-1.01-8.07.7-1.22 1.95-1.99 3.3-2.01 1.03-.02 2 .69 2.63.69.63 0 1.81-.85 3.05-.73.52.02 1.98.21 2.92 1.59-.08.05-1.74 1.02-1.72 3.03M14.37 5.3c.56-.68.93-1.62.83-2.56-.8.03-1.77.53-2.35 1.21-.52.6-.97 1.55-.85 2.47.9.07 1.81-.45 2.37-1.12"/></svg>Download on the App Store</a>
-<small class="cta-note">Available now outside the EU, coming to EU countries soon</small>
+<small class="cta-note">Available now outside the EU, coming to EU countries soon · <a href="#waitlist" class="wl-open">Join the EU waitlist</a></small>
 </div>
 </section>
 </main>
@@ -153,6 +153,55 @@ t.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize'
     entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { threshold: 0.15 });
   els.forEach(function (el) { io.observe(el); });
+})();
+</script>
+
+<div class="wl" id="waitlist" role="dialog" aria-modal="true" aria-labelledby="wl-title" hidden>
+<div class="wl-card">
+<button class="wl-x" type="button" aria-label="Close">&times;</button>
+<img class="wl-logo" src="img/logo-white.png" alt="" width="84">
+<div id="wl-form-wrap">
+<h2 id="wl-title">Inside the EU?</h2>
+<p>The Saddle Network is soon coming available inside EU countries. Join the waitlist to get notified when it’s live.</p>
+<form id="wl-form" novalidate>
+<label class="wl-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<input type="email" name="email" id="wl-email" autocomplete="email" placeholder="Your email" required aria-label="Your email">
+<button type="submit" class="wl-btn">Join the waitlist</button>
+</form>
+<p class="wl-fine">We’ll email you once, when the app is live in the EU, and then delete your address. <a href="privacy.html#waitlist">Privacy Policy</a></p>
+<p class="wl-err" id="wl-err" role="status"></p>
+</div>
+<div id="wl-done" hidden>
+<h2>You’re on the list!</h2>
+<p>We’ll email you as soon as The Saddle Network is live in the EU.</p>
+<button type="button" class="wl-btn wl-close2">Close</button>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var w=document.getElementById('waitlist'),f=document.getElementById('wl-form'),e=document.getElementById('wl-email'),err=document.getElementById('wl-err');
+var EU=/^(Europe\/(Amsterdam|Athens|Berlin|Bratislava|Brussels|Bucharest|Budapest|Busingen|Copenhagen|Dublin|Helsinki|Lisbon|Ljubljana|Luxembourg|Madrid|Malta|Mariehamn|Nicosia|Paris|Prague|Riga|Rome|Sofia|Stockholm|Tallinn|Vienna|Vilnius|Warsaw|Zagreb)|Asia\/(Nicosia|Famagusta)|Atlantic\/(Canary|Madeira|Azores)|Africa\/Ceuta)$/;
+var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(x){}
+var store={get:function(k){try{return localStorage.getItem(k);}catch(x){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(x){}}};
+function open(){w.hidden=false;document.body.style.overflow='hidden';setTimeout(function(){e.focus();},50);}
+function close(){w.hidden=true;document.body.style.overflow='';store.set('tsn-wl-seen','1');}
+document.querySelectorAll('.wl-open').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();open();});});
+w.querySelector('.wl-x').onclick=close;w.querySelector('.wl-close2').onclick=close;
+w.addEventListener('click',function(ev){if(ev.target===w)close();});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!w.hidden)close();});
+if(EU.test(tz)&&!store.get('tsn-wl-seen')&&!store.get('tsn-wl-joined'))setTimeout(open,1500);
+if(location.hash==='#waitlist')open();
+f.addEventListener('submit',function(ev){
+  ev.preventDefault();err.textContent='';
+  if(!e.checkValidity()){err.textContent='Please enter a valid email address.';return;}
+  var b=f.querySelector('.wl-btn');b.disabled=true;b.textContent='Joining…';
+  var d={email:e.value,tz:tz,website:f.website.value};
+  fetch('https://wbhfqqcefnztfmyjuyfz.supabase.co/functions/v1/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+  .then(function(r){if(!r.ok)throw 0;store.set('tsn-wl-joined','1');document.getElementById('wl-form-wrap').hidden=true;document.getElementById('wl-done').hidden=false;})
+  .catch(function(){err.textContent='That didn’t go through. Please try again, or email contact@thesaddlenetwork.com.';})
+  .then(function(){b.disabled=false;b.textContent='Join the waitlist';});
+});
 })();
 </script>
 </body>

@@ -156,52 +156,91 @@ t.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize'
 })();
 </script>
 
-<div class="wl" id="waitlist" role="dialog" aria-modal="true" aria-labelledby="wl-title" hidden>
-<div class="wl-card">
+<div class="wl" id="waitlist" role="dialog" aria-modal="true" aria-label="Waitlists" hidden>
+<div class="wl-row">
+<div class="wl-card" data-list="eu" data-key="tsn-wl-joined" hidden>
 <button class="wl-x" type="button" aria-label="Close">&times;</button>
 <img class="wl-logo" src="img/logo-white.png" alt="" width="84">
-<div id="wl-form-wrap">
-<h2 id="wl-title">Inside the EU?</h2>
+<div class="wl-form-wrap">
+<h2>Inside the EU?</h2>
 <p>The Saddle Network is soon coming available inside EU countries. Join the waitlist to get notified when it’s live.</p>
-<form id="wl-form" novalidate>
+<form novalidate>
 <label class="wl-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-<input type="email" name="email" id="wl-email" autocomplete="email" placeholder="Your email" required aria-label="Your email">
+<input type="email" name="email" autocomplete="email" placeholder="Your email" required aria-label="Your email for the EU waitlist">
 <button type="submit" class="wl-btn">Join the waitlist</button>
 </form>
 <p class="wl-fine">We’ll email you once, when the app is live in the EU, and then delete your address. <a href="privacy.html#waitlist">Privacy Policy</a></p>
-<p class="wl-err" id="wl-err" role="status"></p>
+<p class="wl-err" role="status"></p>
 </div>
-<div id="wl-done" hidden>
+<div class="wl-done" hidden>
 <h2>You’re on the list!</h2>
 <p>We’ll email you as soon as The Saddle Network is live in the EU.</p>
 <button type="button" class="wl-btn wl-close2">Close</button>
 </div>
 </div>
+<div class="wl-card wl-android" data-list="android" data-key="tsn-wl-joined-android" hidden>
+<button class="wl-x" type="button" aria-label="Close">&times;</button>
+<img class="wl-logo" src="img/logo-green.png" alt="" width="84">
+<div class="wl-form-wrap">
+<h2>On Android?</h2>
+<p>The Saddle Network is coming to Android. The first version won’t include scanning, but a friend with an iPhone can scan your horse and pass the scan to you with a QR code. We don’t have a roadmap for an Android scanner yet, but we hope this bridges the gap for now. Join the waitlist to get notified when it’s live.</p>
+<form novalidate>
+<label class="wl-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<input type="email" name="email" autocomplete="email" placeholder="Your email" required aria-label="Your email for the Android waitlist">
+<button type="submit" class="wl-btn">Join the Android waitlist</button>
+</form>
+<p class="wl-fine">We’ll email you once, when the Android app is live, and then delete your address. <a href="privacy.html#waitlist">Privacy Policy</a></p>
+<p class="wl-err" role="status"></p>
+</div>
+<div class="wl-done" hidden>
+<h2>You’re on the list!</h2>
+<p>We’ll email you as soon as The Saddle Network is live on Android.</p>
+<button type="button" class="wl-btn wl-close2">Close</button>
+</div>
+</div>
+</div>
 </div>
 <script>
 (function(){
-var w=document.getElementById('waitlist'),f=document.getElementById('wl-form'),e=document.getElementById('wl-email'),err=document.getElementById('wl-err');
+var w=document.getElementById('waitlist'),cards=[].slice.call(w.querySelectorAll('.wl-card'));
 var EU=/^(Europe\/(Amsterdam|Athens|Berlin|Bratislava|Brussels|Bucharest|Budapest|Busingen|Copenhagen|Dublin|Helsinki|Lisbon|Ljubljana|Luxembourg|Madrid|Malta|Mariehamn|Nicosia|Paris|Prague|Riga|Rome|Sofia|Stockholm|Tallinn|Vienna|Vilnius|Warsaw|Zagreb)|Asia\/(Nicosia|Famagusta)|Atlantic\/(Canary|Madeira|Azores)|Africa\/Ceuta)$/;
 var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(x){}
+var isEU=EU.test(tz),isAndroid=/Android/i.test(navigator.userAgent||'');
 var store={get:function(k){try{return localStorage.getItem(k);}catch(x){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(x){}}};
-function open(){w.hidden=false;document.body.style.overflow='hidden';setTimeout(function(){e.focus();},50);}
-function close(){w.hidden=true;document.body.style.overflow='';store.set('tsn-wl-seen','1');}
-document.querySelectorAll('.wl-open').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();open();});});
-w.querySelector('.wl-x').onclick=close;w.querySelector('.wl-close2').onclick=close;
-w.addEventListener('click',function(ev){if(ev.target===w)close();});
-document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!w.hidden)close();});
-if(EU.test(tz)&&!store.get('tsn-wl-seen')&&!store.get('tsn-wl-joined'))setTimeout(open,1500);
-if(location.hash==='#waitlist')open();
-f.addEventListener('submit',function(ev){
-  ev.preventDefault();err.textContent='';
-  if(!e.checkValidity()){err.textContent='Please enter a valid email address.';return;}
-  var b=f.querySelector('.wl-btn');b.disabled=true;b.textContent='Joining…';
-  var d={email:e.value,tz:tz,website:f.website.value};
-  fetch('https://wbhfqqcefnztfmyjuyfz.supabase.co/functions/v1/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
-  .then(function(r){if(!r.ok)throw 0;store.set('tsn-wl-joined','1');document.getElementById('wl-form-wrap').hidden=true;document.getElementById('wl-done').hidden=false;})
-  .catch(function(){err.textContent='That didn’t go through. Please try again, or email contact@thesaddlenetwork.com.';})
-  .then(function(){b.disabled=false;b.textContent='Join the waitlist';});
+function card(l){return w.querySelector('.wl-card[data-list="'+l+'"]');}
+function open(lists){
+  cards.forEach(function(c){
+    var on=lists.indexOf(c.dataset.list)>-1;c.hidden=!on;
+    var joined=!!store.get(c.dataset.key);c.querySelector('.wl-form-wrap').hidden=joined;c.querySelector('.wl-done').hidden=!joined;
+  });
+  w.classList.toggle('wl-two',lists.length>1);
+  w.hidden=false;document.body.style.overflow='hidden';
+  var first=cards.filter(function(c){return !c.hidden;})[0];var inp=first&&first.querySelector('input[type=email]');
+  if(inp&&window.matchMedia('(min-width:720px)').matches)setTimeout(function(){inp.focus();},50);
+}
+function closeAll(){w.hidden=true;document.body.style.overflow='';store.set('tsn-wl-seen','1');}
+function closeCard(c){c.hidden=true;w.classList.remove('wl-two');if(cards.every(function(x){return x.hidden;}))closeAll();}
+document.querySelectorAll('.wl-open').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();open(['eu','android']);});});
+w.addEventListener('click',function(ev){if(ev.target===w||ev.target.classList.contains('wl-row'))closeAll();});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!w.hidden)closeAll();});
+cards.forEach(function(c){
+  c.querySelector('.wl-x').onclick=function(){closeCard(c);};
+  c.querySelector('.wl-close2').onclick=function(){closeCard(c);};
+  var f=c.querySelector('form'),e=f.querySelector('input[type=email]'),err=c.querySelector('.wl-err'),b=f.querySelector('.wl-btn'),label=b.textContent;
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();err.textContent='';
+    if(!e.checkValidity()){err.textContent='Please enter a valid email address.';return;}
+    b.disabled=true;b.textContent='Joining…';
+    var d={email:e.value,tz:tz,list:c.dataset.list,website:f.website.value};
+    fetch('https://wbhfqqcefnztfmyjuyfz.supabase.co/functions/v1/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+    .then(function(r){if(!r.ok)throw 0;store.set(c.dataset.key,'1');c.querySelector('.wl-form-wrap').hidden=true;c.querySelector('.wl-done').hidden=false;})
+    .catch(function(){err.textContent='That didn’t go through. Please try again, or email contact@thesaddlenetwork.com.';})
+    .then(function(){b.disabled=false;b.textContent=label;});
+  });
 });
+var auto=isEU?['eu','android']:(isAndroid?['android']:[]);
+if(location.hash==='#waitlist')open(['eu','android']);
+else if(auto.length&&!store.get('tsn-wl-seen')&&auto.some(function(l){return !store.get(card(l).dataset.key);}))setTimeout(function(){if(w.hidden)open(auto);},1500);
 })();
 </script>
 </body>

@@ -203,9 +203,13 @@ footer nav a{text-decoration:none;font-weight:500;position:relative}
 .cta-note{display:block;margin-top:14px;font-size:13px;opacity:.75}
 
 /* EU waitlist popup */
-.wl{position:fixed;inset:0;z-index:100;background:rgba(10,14,12,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.wl{position:fixed;inset:0;z-index:100;background:rgba(10,14,12,.55);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.wl-row{min-height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:20px;padding:20px}
+.wl-card[hidden]{display:none}
+@media (max-width:899px){.wl-two .wl-row{flex-direction:column;align-items:center;justify-content:flex-start;padding-top:24px;padding-bottom:24px}}
+@media (min-width:900px){.wl-two .wl-row{display:grid;grid-template-columns:repeat(2,minmax(0,420px));align-content:center;justify-content:center;align-items:stretch}}
 .wl[hidden]{display:none}
-.wl-card{position:relative;width:100%;max-width:420px;background:linear-gradient(160deg,#00622D,#003F1D);color:#fff;border-radius:20px;padding:34px 28px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.wl-card{position:relative;box-sizing:border-box;width:100%;max-width:420px;background:linear-gradient(160deg,#00622D,#003F1D);color:#fff;border-radius:20px;padding:34px 28px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .wl-logo{display:block;height:auto;margin-bottom:22px}
 .wl-card h2{margin:0 0 10px;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.01em}
 .wl-card p{margin:0 0 18px;font-size:16px;line-height:1.5;color:rgba(255,255,255,.88)}
@@ -222,3 +226,16 @@ footer nav a{text-decoration:none;font-weight:500;position:relative}
 .wl-card .wl-err{margin:8px 0 0;font-size:14px;color:#ffd7d2;min-height:0}
 .wl-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .wl-open{color:inherit;text-decoration:underline}
+
+/* Android waitlist card (cream) */
+.wl-android{background:#F6F1E6;color:#16261C}
+.wl-android p{color:#3d4a42}
+.wl-android input[type=email]{border-color:rgba(0,63,29,.22);background:#fff;color:#16261C}
+.wl-android input[type=email]::placeholder{color:#7b857f}
+.wl-android input[type=email]:focus{border-color:#00622D;background:#fff}
+.wl-android .wl-btn{background:#00622D;color:#fff}
+.wl-android .wl-x{color:#16261C}
+.wl-android .wl-fine{color:#5f6a63}
+.wl-android .wl-fine a{color:#00622D}
+.wl-android .wl-err{color:#a3271b}
+.wl-android .wl-btn:focus-visible,.wl-android .wl-x:focus-visible{outline-color:#00622D}

@@ -154,7 +154,7 @@ button:disabled{opacity:.6}
       stat(s.horses, 'Horses', s.horses_new) +
       stat(s.saddles, 'Saddles', s.saddles_new) +
       stat(s.scans, 'Scans', s.scans_new) +
-      stat(s.storage_mb + ' MB', 'Storage of 1,024 MB', 0, s.storage_mb > 800) +
+      stat(s.storage_mb >= 1024 ? (s.storage_mb / 1024).toFixed(1) + ' GB' : s.storage_mb + ' MB', 'Storage of 100 GB included', 0, s.storage_mb > 80 * 1024) +
       stat(s.waitlist_eu, 'EU waitlist') +
       stat(s.waitlist_android, 'Android waitlist') +
       stat(s.messages_new, 'New messages today');
@@ -194,8 +194,9 @@ button:disabled{opacity:.6}
       call({ action: action, id: p.id }).then(function () {
         data.pending = data.pending.filter(function (x) { return x.id !== p.id; });
         data.stats.waiting--; if (p.check_result === 'flag') data.stats.waiting_flagged--;
-        if (action === 'approve' && p.saddles.length) data.stats.in_search++;
         render();
+        // fresh numbers from the server (a horse already in saddle search must not be counted twice)
+        call({}).then(function (j) { data.stats = j.stats; render(); }).catch(function () {});
       }).catch(function (e) { bs.forEach(function (b) { b.disabled = false; }); if (e === 'signin') showSignin('Please sign in again.'); else { $('aerr').textContent = 'That didn’t save. Try again.'; $('aerr').hidden = false; } });
     }
     el.querySelector('.yes').onclick = function () { act('approve'); };

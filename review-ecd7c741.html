@@ -86,6 +86,12 @@ button:disabled{opacity:.6}
 <p>These have a large unseen area or a sudden jump. Have a look before you approve them.</p>
 <div id="list-flag"></div>
 
+<h2>Scanning feedback</h2>
+<div class="box" id="fb"></div>
+
+<h2>Failed scans sent, last 14 days</h2>
+<div class="box" id="failed"></div>
+
 <h2>Contact messages, last 14 days</h2>
 <div class="box" id="msgs"></div>
 <p class="err" id="aerr" hidden></p>
@@ -163,6 +169,13 @@ button:disabled{opacity:.6}
     $('list-flag').innerHTML = flag.length ? '' : '<p class="empty">Nothing here.</p>';
     pass.forEach(function (p) { $('list-pass').appendChild(card(p)); });
     flag.forEach(function (p) { $('list-flag').appendChild(card(p)); });
+    var f = data.feedback || { difficult: 0, ok: 0, easy: 0 }, rs = data.reasons || {};
+    var tot = f.difficult + f.ok + f.easy;
+    $('fb').innerHTML = tot ? '<p style="margin:0 0 8px;color:#111"><b>' + tot + '</b> answers · Difficult ' + f.difficult + ' · OK ' + f.ok + ' · Easy ' + f.easy + '</p>' +
+      Object.keys(rs).sort(function (a, b) { return rs[b] - rs[a]; }).map(function (k) { return '<p style="margin:4px 0">' + esc(k) + ': <b>' + rs[k] + '</b></p>'; }).join('') : '<p class="empty">No answers yet.</p>';
+    $('failed').innerHTML = (data.failed || []).length ? data.failed.map(function (x) {
+      return '<div class="msg"><b>' + esc(x.tag) + '</b> · ' + esc(x.phone_model || '') + ' · ' + esc(x.app_version || '') + '<div class="meta">' + new Date(x.created_at).toLocaleString() + '</div><pre>' + esc(x.error || '') + '</pre>' + (x.url ? '<a href="' + esc(x.url) + '">Download scan file</a>' : '') + '</div>';
+    }).join('') : '<p class="empty">None yet.</p>';
     $('msgs').innerHTML = data.messages.length ? data.messages.map(function (m) {
       return '<div class="msg"><b>' + esc(m.name) + '</b> · ' + esc(m.reason) + ' · <a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a><div class="meta">' + new Date(m.created_at).toLocaleString() + '</div><pre>' + esc(m.message) + '</pre></div>';
     }).join('') : '<p class="empty">No messages.</p>';

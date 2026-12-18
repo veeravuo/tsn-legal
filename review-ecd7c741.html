@@ -78,6 +78,13 @@ button:disabled{opacity:.6}
 <p id="updated"></p>
 <div class="stats" id="stats"></div>
 
+<h2>Find a horse</h2>
+<div class="box">
+<div class="row" style="margin-top:0"><input id="q" placeholder="Horse name" style="flex:1"><button id="find">Find</button></div>
+<p class="empty" id="fmsg" hidden></p>
+</div>
+<div id="found"></div>
+
 <h2 id="h-pass">Suggested: approve</h2>
 <p>The automatic check found nothing wrong with these. Approve them, or reject any that look wrong.</p>
 <div id="list-pass"></div>
@@ -180,7 +187,7 @@ button:disabled{opacity:.6}
       return '<div class="msg"><b>' + esc(m.name) + '</b> · ' + esc(m.reason) + ' · <a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a><div class="meta">' + new Date(m.created_at).toLocaleString() + '</div><pre>' + esc(m.message) + '</pre></div>';
     }).join('') : '<p class="empty">No messages.</p>';
   }
-  function card(p) {
+  function card(p, found) {
     var h = p.horse || {}, el = document.createElement('div'); el.className = 'card';
     var bits = [h.breed, h.height_cm ? h.height_cm + ' cm' : '', h.year_of_birth ? 'born ' + h.year_of_birth : ''].filter(Boolean).join(' · ');
     var badge = p.check_result === 'flag'
@@ -190,8 +197,10 @@ button:disabled{opacity:.6}
       '<div class="meta">' + esc(bits || 'No details') + '</div>' +
       '<div class="meta">Saddles: ' + esc(p.saddles.length ? p.saddles.join('; ') : 'none yet') + '</div>' +
       '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + '</div>' + badge +
+      (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + '</b></div>' : '') +
       '<div class="back"></div>' +
-      '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label><button class="no">Reject</button><button class="yes">Approve</button></div>';
+      '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
+      (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>';
     var back = el.querySelector('.back'), tog = el.querySelector('.tog input');
     function draw() {
       var pts = (p.shape && p.shape.points) || [];
@@ -205,6 +214,7 @@ button:disabled{opacity:.6}
     function act(action) {
       var bs = el.querySelectorAll('button'); bs.forEach(function (b) { b.disabled = true; });
       call({ action: action, id: p.id }).then(function () {
+        if (found) { findHorse(); call({}).then(function (j) { data = j; render(); }).catch(function () {}); return; }
         data.pending = data.pending.filter(function (x) { return x.id !== p.id; });
         data.stats.waiting--; if (p.check_result === 'flag') data.stats.waiting_flagged--;
         render();
@@ -212,10 +222,24 @@ button:disabled{opacity:.6}
         call({}).then(function (j) { data.stats = j.stats; render(); }).catch(function () {});
       }).catch(function (e) { bs.forEach(function (b) { b.disabled = false; }); if (e === 'signin') showSignin('Please sign in again.'); else { $('aerr').textContent = 'That didn’t save. Try again.'; $('aerr').hidden = false; } });
     }
-    el.querySelector('.yes').onclick = function () { act('approve'); };
-    el.querySelector('.no').onclick = function () { act('reject'); };
+    var yes = el.querySelector('.yes'), no = el.querySelector('.no');
+    if (yes) yes.onclick = function () { act('approve'); };
+    if (no) no.onclick = function () { act(no.classList.contains('un') ? 'unapprove' : 'reject'); };
     return el;
   }
+  function findHorse() {
+    var q = $('q').value.trim(); if (!q) return;
+    $('fmsg').hidden = true; $('find').disabled = true;
+    call({ action: 'find', q: q }).then(function (j) {
+      $('found').innerHTML = '';
+      if (!j.scans.length) { $('fmsg').textContent = 'No scans found for “' + q + '”.'; $('fmsg').hidden = false; }
+      j.scans.forEach(function (p) { $('found').appendChild(card(p, true)); });
+    }).catch(function (e) { if (e === 'signin') showSignin('Please sign in again.'); else { $('fmsg').textContent = 'Search didn’t work. Try again.'; $('fmsg').hidden = false; } })
+      .then(function () { $('find').disabled = false; });
+  }
+  $('find').onclick = findHorse;
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') findHorse(); });
+
   function load() {
     $('signin').hidden = true;
     call({}).then(function (j) {

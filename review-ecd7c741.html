@@ -198,7 +198,7 @@ button:disabled{opacity:.6}
       '<div class="meta">' + esc(bits || 'No details') + '</div>' +
       '<div class="meta">Saddles: ' + esc(p.saddles.length ? p.saddles.join('; ') : 'none yet') + '</div>' +
       '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + '</div>' + badge +
-      (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan (not in saddle search)' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + '</b></div>' : '') +
+      (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + '</b></div>' : '') +
       '<div class="back"></div>' +
       '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
       (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>';

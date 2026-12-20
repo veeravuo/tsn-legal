@@ -209,6 +209,13 @@ button:disabled{opacity:.6}
       return '<div class="msg"><b>' + esc(m.name) + '</b> · ' + esc(m.reason) + ' · <a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a><div class="meta">' + new Date(m.created_at).toLocaleString() + '</div><pre>' + esc(m.message) + '</pre></div>';
     }).join('') : '<p class="empty">No messages.</p>';
   }
+  // Dots at given 3D positions, drawn inside the 3D viewer: [{x, h, fill, label}]
+  function dotsJs(list) {
+    return list.map(function (d) {
+      return 'var dq=project([' + Number(d.x) + ',' + Number(d.h) + ',0]);ctx.beginPath();ctx.arc(dq[0],dq[1],7,0,6.2832);ctx.fillStyle="' + d.fill + '";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();' +
+        'ctx.font="bold 12px -apple-system,Arial";ctx.fillStyle="' + d.fill + '";ctx.fillText(' + JSON.stringify(d.label) + ',dq[0]+10,dq[1]' + (d.below ? '+18' : '-8') + ');';
+    }).join('');
+  }
   // Red dot on the spine at the marked position, drawn inside the 3D viewer
   function anchorJs(p) {
     if (!p.anchor || p.anchor.x == null) return '';
@@ -238,8 +245,10 @@ button:disabled{opacity:.6}
     var dx = -res.s, dy = dz;
     var B2 = B.map(function (r) { return r.map(function (q) { return [q[0] + dx, q[1] + dy, q[2], q[3]]; }); });
     var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(A)).split('__OV__').join(JSON.stringify(B2)).split('__CUT__').join('1')
-      .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + anchorJs(a) + '\n}\nfunction distSeg(').split('__PHOTO__').join('null').split('__UV__').join('null');
-    box.innerHTML = '<p class="legend"><b class="a">' + esc((a.horse && a.horse.name) || 'This scan') + '</b> (green) and <b class="b">' + esc((b.horse && b.horse.name) || 'Other') + '</b> (orange), lined up on the mark (red dot). <b>Match ' + res.score + '%</b>. Lined up on the marks, then slid ' + (Math.abs(res.slide) < 0.25 ? 'not at all' : (Math.abs(res.slide) / 5).toFixed(1) + ' points ' + (res.slide < 0 ? 'towards the tail' : 'towards the withers')) + ' for the best match (at most 1 point either way). Compared over ' + (res.length / 5 + 1).toFixed(0) + ' points.</p><div class="back"></div>';
+      .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + dotsJs([
+        { x: a.anchor.x, h: spineH(A, a.anchor.x), fill: '#e5322d', label: ((a.horse && a.horse.name) || 'This scan') + ' mark' },
+        { x: b.anchor.x + dx, h: spineH(B, b.anchor.x) + dy, fill: '#ffd23f', label: ((b.horse && b.horse.name) || 'Other') + ' mark', below: true }]) + '\n}\nfunction distSeg(').split('__PHOTO__').join('null').split('__UV__').join('null');
+    box.innerHTML = '<p class="legend"><b class="a">' + esc((a.horse && a.horse.name) || 'This scan') + '</b> (green) and <b class="b">' + esc((b.horse && b.horse.name) || 'Other') + '</b> (orange), marks: red for ' + esc((a.horse && a.horse.name) || 'this scan') + ', yellow for ' + esc((b.horse && b.horse.name) || 'the other') + '. <b>Match ' + res.score + '%</b>. Lined up on the marks, then slid ' + (Math.abs(res.slide) < 0.25 ? 'not at all' : (Math.abs(res.slide) / 5).toFixed(1) + ' points ' + (res.slide < 0 ? 'towards the tail' : 'towards the withers')) + ' for the best match (at most 1 point either way). Compared over ' + (res.length / 5 + 1).toFixed(0) + ' points.</p><div class="back"></div>';
     var f = document.createElement('iframe'); f.title = 'Comparison'; f.setAttribute('srcdoc', html); box.querySelector('.back').appendChild(f);
   }
   function card(p, found) {

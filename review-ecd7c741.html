@@ -306,7 +306,7 @@ button:disabled{opacity:.6}
     };
     var ci = el.querySelector('.cmp input'), cdl = el.querySelector('.cmp datalist'), cmpMap = {};
     // On opening the list, compare this scan with every approved scan: each line reads "Name – 72%", best first
-    ci.addEventListener('focus', function () { approvedList().then(function (L) {
+    ci.addEventListener('focus', function () { ci.value = ''; approvedList().then(function (L) {
       cdl.innerHTML = ''; cmpMap = {};
       if (!p.anchor) return;
       var A = gridOf(p), rows = [];

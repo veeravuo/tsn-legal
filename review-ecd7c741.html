@@ -212,8 +212,7 @@ button:disabled{opacity:.6}
   // Dots at given 3D positions, drawn inside the 3D viewer: [{x, h, fill, label}]
   function dotsJs(list) {
     return list.map(function (d) {
-      return 'var dq=project([' + Number(d.x) + ',' + Number(d.h) + ',0]);ctx.beginPath();ctx.arc(dq[0],dq[1],7,0,6.2832);ctx.fillStyle="' + d.fill + '";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();' +
-        'ctx.font="bold 12px -apple-system,Arial";ctx.fillStyle="' + d.fill + '";ctx.fillText(' + JSON.stringify(d.label) + ',dq[0]+10,dq[1]' + (d.below ? '+18' : '-8') + ');';
+      return 'var dq=project([' + Number(d.x) + ',' + Number(d.h) + ',0]);ctx.beginPath();ctx.arc(dq[0],dq[1],7,0,6.2832);ctx.fillStyle="' + d.fill + '";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();' ;
     }).join('');
   }
   // Red dot on the spine at the marked position, drawn inside the 3D viewer

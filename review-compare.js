@@ -1,7 +1,8 @@
 // Comparison for the review page (Veera's rule, 20 Dec 2026):
 // 1. The two backs are lined up at the anatomical mark: the marks sit at exactly the same height.
 // 2. Then b slides along the back only (forward/back), up to 5 cm either way in 0.5 cm steps, as the app does.
-//    The height never changes during the slide. The slide with the smallest difference wins.
+//    The height never changes during the slide. The slide where the spine lines (middle point of each cut) differ
+//    least wins (a bigger slide must be at least 0.05 cm better). The match % is then over the whole back.
 // Match % uses the app's formula: 100 * exp(-(rms / 1.89)^2).
 (function () {
   var SAMPLE = 2.5, STEP = 0.5, MAX_SLIDE = 5, MIN_OVERLAP = 30, SPREAD = 1.89;
@@ -21,10 +22,11 @@
   }
   // Height difference with the height offset fixed (dz = how much b is raised so the marks sit at the same height):
   // nothing is fitted, the slide along the back is the only thing that moves.
-  function diff(ra, rb, dz) {
-    var d = [];
-    ra.forEach(function (r, i) { r.forEach(function (q, j) { var o = rb[i][j]; if (seen(q) && seen(o)) d.push(o[1] + dz - q[1]); }); });
-    if (d.length < 20) return null;
+  // spineOnly: only the middle point of each cut (the spine line) counts
+  function diff(ra, rb, dz, spineOnly) {
+    var d = [], mid = Math.floor(ra[0].length / 2);
+    ra.forEach(function (r, i) { r.forEach(function (q, j) { if (spineOnly && j !== mid) return; var o = rb[i][j]; if (seen(q) && seen(o)) d.push(o[1] + dz - q[1]); }); });
+    if (d.length < (spineOnly ? 5 : 20)) return null;
     var ss = 0; d.forEach(function (v) { ss += v * v; });
     return { rms: Math.sqrt(ss / d.length) };
   }
@@ -35,14 +37,16 @@
     var slides = [];
     for (var k = -Math.round(MAX_SLIDE / STEP); k <= Math.round(MAX_SLIDE / STEP); k++) { var s = base + k * STEP; if (win(s)[1] >= MIN_OVERLAP - 1e-9) slides.push(s); }
     slides.sort(function (x, y) { return Math.abs(x - base) - Math.abs(y - base) || x - y; });
+    function rows(s) { var w = win(s), n = Math.floor(w[1] / SAMPLE + 1e-9) + 1, ra = [], rb = []; for (var i = 0; i < n; i++) { var x = w[0] + i * SAMPLE; ra.push(rowAt(a, x)); rb.push(rowAt(b, x + s)); } return { ra: ra, rb: rb, len: w[1] }; }
+    // The slide is chosen on the spine line only; the match % is then taken over the whole back at that slide
     var best = null;
     slides.forEach(function (s) {
-      var w = win(s), n = Math.floor(w[1] / SAMPLE + 1e-9) + 1, ra = [], rb = [];
-      for (var i = 0; i < n; i++) { var x = w[0] + i * SAMPLE; ra.push(rowAt(a, x)); rb.push(rowAt(b, x + s)); }
-      var r = diff(ra, rb, dz);
-      if (r && (!best || r.rms < best.rms - 0.05)) best = { s: s, rms: r.rms, length: w[1] };
+      var R = rows(s), r = diff(R.ra, R.rb, dz, true);
+      if (r && (!best || r.rms < best.spine - 0.05)) best = { s: s, spine: r.rms, length: R.len };
     });
     if (!best) return null;
+    var F = rows(best.s), full = diff(F.ra, F.rb, dz, false); if (!full) return null;
+    best.rms = full.rms;
     best.slide = best.s - base; // extra slide on top of the mark alignment, cm
     best.score = Math.max(0, Math.min(99, Math.round(100 * Math.exp(-Math.pow(best.rms / SPREAD, 2)))));
     return best;

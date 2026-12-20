@@ -54,6 +54,20 @@ button:disabled{opacity:.6}
 .msg pre{white-space:pre-wrap;font:inherit;font-size:14px;margin:6px 0 0;color:#222}
 .empty{color:#5d625f;font-size:14px}
 [hidden]{display:none!important}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:13px;font-weight:600;padding:6px 12px;border-radius:16px;background:#fff;color:#333;border:1.5px solid #d6d2c4}
+.chip.on{background:#7a1f1b;color:#fff;border-color:#7a1f1b}
+.small{font-size:13px;padding:8px 14px;background:#fff;color:#00622D;border:1.5px solid #00622D}
+.small.on{background:#fa953d;border-color:#fa953d;color:#fff}
+.photo.marking canvas{cursor:crosshair}
+.ed-wrap{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.ed{background:#1c1c1c;color:#eee;border-radius:14px;width:min(1000px,100%);height:min(760px,100%);display:flex;flex-direction:column;padding:14px;gap:10px}
+.ed-top{display:flex;gap:12px;align-items:flex-start}.ed-help{flex:1;font-size:12px;color:#aaa}
+.ed-x{background:transparent;font-size:24px;padding:0 8px;color:#fff}
+.ed-cv{flex:1;min-height:0;width:100%;touch-action:none;background:#141414;border-radius:10px}
+.ed-bar,.ed-save{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ed-bar button{font-size:13px;padding:8px 14px;background:#2d2d2d}
+.ed-sp{flex:1}.ed-name{flex:1;min-width:220px;font:inherit;padding:10px 12px;border-radius:10px;border:0}
+.ed-msg{color:#f2c94c;margin:0;font-size:13px}
 </style>
 </head>
 <body>
@@ -108,6 +122,7 @@ button:disabled{opacity:.6}
 </section>
 </main>
 <script src="viewer3d.js"></script>
+<script src="review-edit.js"></script>
 <script>
 (function () {
   var URL_ = 'https://wbhfqqcefnztfmyjuyfz.supabase.co', KEY = 'sb_publishable_EB4ea8seFeKOtRejMNKPww_I41PngZa';
@@ -158,7 +173,7 @@ button:disabled{opacity:.6}
   function stat(n, label, nw, warn) {
     return '<div class="stat' + (warn ? ' warn' : '') + '"><b>' + n + '</b><span>' + label + '</span>' + (nw ? ' <i>+' + nw + ' today</i>' : '') + '</div>';
   }
-  var data = null;
+  var data = null, ACTIONS = [], TAGS = ['Too much movement', 'Started too far forward', 'Phone tilted', 'Parts of the back not seen', 'Other'];
   var REASONS = { app_problem: 'Problem with the app', account_data: 'My account or data', feedback: 'Feedback or an idea', fitter_business: 'Saddle fitter or business', press: 'Press', other: 'Something else' };
   function render() {
     var s = data.stats;
@@ -203,6 +218,8 @@ button:disabled{opacity:.6}
       (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + '</b></div>' : '') +
       (p.photo_url ? '<div class="photo"><canvas></canvas></div>' : '') +
       '<div class="back"></div>' +
+      '<div class="row">' + (p.photo_url && p.overlay ? '<button class="small t18">' + (p.anchor ? 'Move T18 mark' : 'Mark T18 on photo') + '</button>' : '') + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
+      (!(found && p.approved) ? '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip">' + esc(t) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
       (p.photo_url && p.overlay ? '<label class="tog ph"><input type="checkbox"> Photo on 3D</label>' : '') +
       (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>';
@@ -218,11 +235,34 @@ button:disabled{opacity:.6}
         ov.forEach(function (cut) { g.beginPath(); cut.forEach(function (q, k) { if (k) g.lineTo(q[0] * w, q[1] * h); else g.moveTo(q[0] * w, q[1] * h); }); g.stroke(); });
         ov.forEach(function (cut, i) { cut.forEach(function (q, j) { var unseen = sp[i] && sp[i][j] && sp[i][j][3] === 0;
           g.beginPath(); g.arc(q[0] * w, q[1] * h, unseen ? 6 : 4, 0, 6.2832); g.fillStyle = unseen ? '#e5322d' : '#7acec4'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); }); });
+        if (p.anchor) { var ax = p.anchor.u * w, ay = p.anchor.v * h; g.beginPath(); g.arc(ax, ay, 11, 0, 6.2832); g.lineWidth = 4; g.strokeStyle = '#fa953d'; g.stroke();
+          g.font = 'bold 22px -apple-system,Arial'; g.fillStyle = '#fa953d'; g.fillText('T18', ax + 15, ay + 7); }
       };
       im.src = p.photo_url;
     }
+    var marking = false, t18 = el.querySelector('.t18'), pc = el.querySelector('.photo canvas'), aerr = function (m) { $('aerr').textContent = m; $('aerr').hidden = false; };
+    if (t18) t18.onclick = function () { marking = !marking; t18.classList.toggle('on', marking); el.querySelector('.photo').classList.toggle('marking', marking); t18.textContent = marking ? 'Tap the T18 mark on the photo' : (p.anchor ? 'Move T18 mark' : 'Mark T18 on photo'); };
+    if (pc) pc.addEventListener('click', function (e) {
+      if (!marking) return;
+      var r = pc.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height, best = null, bd = 1e9;
+      (p.overlay || []).forEach(function (cut, i) { cut.forEach(function (q, j) { var d = Math.hypot((q[0] - u) * r.width, (q[1] - v) * r.height); if (d < bd) { bd = d; best = [i, j]; } }); });
+      var sp = (p.shape && p.shape.points) || [], x = best && sp[best[0]] ? sp[best[0]][best[1]][0] : null;
+      var a = { u: u, v: v, i: best ? best[0] : -1, j: best ? best[1] : -1, x: x };
+      call({ action: 'label', id: p.id, kind: 'anchor', anchor: a }).then(function () { p.anchor = a; marking = false; t18.classList.remove('on'); el.querySelector('.photo').classList.remove('marking'); t18.textContent = 'Move T18 mark'; drawPhoto(); })
+        .catch(function (e2) { if (e2 === 'signin') showSignin('Please sign in again.'); else aerr('The T18 mark didn’t save. Try again.'); });
+    });
+    el.querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { c.classList.toggle('on'); }; });
+    el.querySelector('.edit').onclick = function () {
+      TSNEdit({ grid: (p.edit && p.edit.points) || (p.shape && p.shape.points) || [], names: ACTIONS,
+        onSave: function (pts, edited, name) {
+          return call({ action: 'label', id: p.id, kind: 'edit', points: pts, edited: edited, name: name }).then(function () {
+            p.edit = { points: pts, edited: edited, action: name }; if (ACTIONS.indexOf(name) < 0) ACTIONS.push(name);
+            el.querySelector('.edinfo').textContent = 'Edited: ' + name; draw();
+          });
+        } });
+    };
     function draw() {
-      var pts = (p.shape && p.shape.points) || [];
+      var pts = (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
       var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(pts)).split('__OV__').join('null').split('__CUT__').join('1')
         .split('__HINT__').join('""').split('__PHOTO__').join(ph && ph.checked ? JSON.stringify(p.photo_url) : 'null').split('__UV__').join(ph && ph.checked ? JSON.stringify(p.overlay) : 'null');
@@ -231,8 +271,8 @@ button:disabled{opacity:.6}
     tog.onchange = draw; if (ph) ph.onchange = draw;
     if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); drawPhoto(); draw(); } }, { rootMargin: '300px' }); io.observe(back); } else { drawPhoto(); draw(); }
     function act(action) {
-      var bs = el.querySelectorAll('button'); bs.forEach(function (b) { b.disabled = true; });
-      call({ action: action, id: p.id }).then(function () {
+      var bs = el.querySelectorAll('.row button'); bs.forEach(function (b) { b.disabled = true; });
+      call({ action: action, id: p.id, tags: [].map.call(el.querySelectorAll('.chip.on'), function (c) { return c.textContent; }) }).then(function () {
         if (found) { (lastView === 'approved' ? browseApproved : findHorse)(); call({}).then(function (j) { data = j; render(); }).catch(function () {}); return; }
         data.pending = data.pending.filter(function (x) { return x.id !== p.id; });
         data.stats.waiting--; if (p.check_result === 'flag') data.stats.waiting_flagged--;
@@ -269,7 +309,7 @@ button:disabled{opacity:.6}
   function load() {
     $('signin').hidden = true;
     call({}).then(function (j) {
-      data = j; $('app').hidden = false; $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString() + '. Reload the page for new scans.'; render();
+      data = j; ACTIONS = j.actions || ACTIONS; $('app').hidden = false; $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString() + '. Reload the page for new scans.'; render();
     }).catch(function (e) {
       if (e === 'not_admin') showSignin('This account doesn’t have access to the review page.');
       else if (e === 'signin') showSignin('');

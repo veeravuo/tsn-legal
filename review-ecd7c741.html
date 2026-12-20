@@ -234,7 +234,8 @@ button:disabled{opacity:.6}
     if (!a.anchor || !b.anchor) { box.innerHTML = '<p class="legend">Both scans need a mark to line them up.</p>'; return; }
     var res = TSNCompare(A, B, b.anchor.x - a.anchor.x);
     if (!res) { box.innerHTML = '<p class="legend">These two scans overlap by less than 30 cm once lined up, so they can’t be compared.</p>'; return; }
-    var dx = -res.s, dy = -res.c;
+    // along: final slide; height: the spine at a's mark meets b's spine at the same spot, so the marks touch
+    var dx = -res.s, dy = spineH(A, a.anchor.x) - spineH(B, a.anchor.x + res.s);
     var B2 = B.map(function (r) { return r.map(function (q) { return [q[0] + dx, q[1] + dy, q[2], q[3]]; }); });
     var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(A)).split('__OV__').join(JSON.stringify(B2)).split('__CUT__').join('1')
       .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + anchorJs(a) + '\n}\nfunction distSeg(').split('__PHOTO__').join('null').split('__UV__').join('null');

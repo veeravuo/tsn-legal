@@ -206,6 +206,14 @@ button:disabled{opacity:.6}
       return '<div class="msg"><b>' + esc(m.name) + '</b> · ' + esc(m.reason) + ' · <a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a><div class="meta">' + new Date(m.created_at).toLocaleString() + '</div><pre>' + esc(m.message) + '</pre></div>';
     }).join('') : '<p class="empty">No messages.</p>';
   }
+  // Red dot on the spine at the marked position, drawn inside the 3D viewer
+  function anchorJs(p) {
+    if (!p.anchor || p.anchor.x == null) return '';
+    return 'var AX=' + Number(p.anchor.x) + ',AM=Math.floor(NV/2),AP=ctrl.map(function(r){return r[AM];}).filter(okp),AH=null;' +
+      'if(AP.length){AH=AP[0][1];for(var ak=0;ak<AP.length-1;ak++){if(AX<=AP[ak+1][0]){var at=Math.max(0,(AX-AP[ak][0])/(AP[ak+1][0]-AP[ak][0]));AH=AP[ak][1]+(AP[ak+1][1]-AP[ak][1])*at;break;}AH=AP[ak+1][1];}' +
+      'var aq=project([AX,AH,0]);ctx.beginPath();ctx.arc(aq[0],aq[1],7,0,6.2832);ctx.fillStyle="#e5322d";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();' +
+      'ctx.font="bold 12px -apple-system,Arial";ctx.fillStyle="#fff";ctx.fillText("T18",aq[0]+10,aq[1]-8);}';
+  }
   function card(p, found) {
     var h = p.horse || {}, el = document.createElement('div'); el.className = 'card';
     var bits = [h.breed, h.height_cm ? h.height_cm + ' cm' : '', h.year_of_birth ? 'born ' + h.year_of_birth : ''].filter(Boolean).join(' · ');
@@ -246,7 +254,7 @@ button:disabled{opacity:.6}
       var g = (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       TSNEdit({ mode: 't18', grid: g, anchorX: p.anchor ? p.anchor.x : null, onSave: function (x) {
         var a = { u: -1, v: -1, i: Math.round(x / 5), j: 4, x: x };
-        return call({ action: 'label', id: p.id, kind: 'anchor', anchor: a }).then(function () { p.anchor = a; el.querySelector('.t18').textContent = 'Move T18'; });
+        return call({ action: 'label', id: p.id, kind: 'anchor', anchor: a }).then(function () { p.anchor = a; el.querySelector('.t18').textContent = 'Move T18'; draw(); });
       } });
     };
     el.querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { c.classList.toggle('on'); }; });
@@ -263,7 +271,7 @@ button:disabled{opacity:.6}
       var pts = (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
       var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(pts)).split('__OV__').join('null').split('__CUT__').join('1')
-        .split('__HINT__').join('""').split('__PHOTO__').join(ph && ph.checked ? JSON.stringify(p.photo_url) : 'null').split('__UV__').join(ph && ph.checked ? JSON.stringify(p.overlay) : 'null');
+        .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + anchorJs(p) + '\n}\nfunction distSeg(').split('__PHOTO__').join(ph && ph.checked ? JSON.stringify(p.photo_url) : 'null').split('__UV__').join(ph && ph.checked ? JSON.stringify(p.overlay) : 'null');
       var f = document.createElement('iframe'); f.title = 'Back shape'; f.setAttribute('srcdoc', html); back.innerHTML = ''; back.appendChild(f);
     }
     tog.onchange = draw; if (ph) ph.onchange = draw;

@@ -1,5 +1,7 @@
-// Comparison for the review page: the same method as the app's compareBacks (src/shape.ts), with one change:
-// the slide search starts from the anatomical marks lined up, then slides up to 5 cm either way (0.5 cm steps).
+// Comparison for the review page (Veera's rule, 20 Dec 2026):
+// 1. The two backs are lined up at the anatomical mark: the marks sit at exactly the same height.
+// 2. Then b slides along the back only (forward/back), up to 5 cm either way in 0.5 cm steps, as the app does.
+//    The height never changes during the slide. The slide with the smallest difference wins.
 // Match % uses the app's formula: 100 * exp(-(rms / 1.89)^2).
 (function () {
   var SAMPLE = 2.5, STEP = 0.5, MAX_SLIDE = 5, MIN_OVERLAP = 30, SPREAD = 1.89;
@@ -17,16 +19,17 @@
     var den = n * szz - sz * sz, q = Math.abs(den) < 1e-9 ? 0 : (n * szh - sz * sh) / den;
     return { c: (sh - q * sz) / n, q: q };
   }
-  function diff(ra, rb) {
+  // Height difference with the height offset fixed (dz = how much b is raised so the marks sit at the same height):
+  // nothing is fitted, the slide along the back is the only thing that moves.
+  function diff(ra, rb, dz) {
     var d = [];
-    ra.forEach(function (r, i) { r.forEach(function (q, j) { var o = rb[i][j]; if (seen(q) && seen(o)) d.push({ z: (q[2] + o[2]) / 2, h: o[1] - q[1] }); }); });
+    ra.forEach(function (r, i) { r.forEach(function (q, j) { var o = rb[i][j]; if (seen(q) && seen(o)) d.push(o[1] + dz - q[1]); }); });
     if (d.length < 20) return null;
-    var pl = fitPlane(d), ss = 0;
-    d.forEach(function (e) { var v = e.h - (pl.c + pl.q * e.z); ss += v * v; });
-    return { rms: Math.sqrt(ss / d.length), c: pl.c };
+    var ss = 0; d.forEach(function (v) { ss += v * v; });
+    return { rms: Math.sqrt(ss / d.length) };
   }
   // a, b: grids. base: where b's mark sits relative to a's mark (b.x - a.x), so b at x + base lines the marks up.
-  window.TSNCompare = function (a, b, base) {
+  window.TSNCompare = function (a, b, base, dz) {
     var A = extent(a), B = extent(b);
     function win(s) { var lo = Math.max(A[0], B[0] - s), hi = Math.min(A[1], B[1] - s); return [lo, hi - lo]; }
     var slides = [];
@@ -36,8 +39,8 @@
     slides.forEach(function (s) {
       var w = win(s), n = Math.floor(w[1] / SAMPLE + 1e-9) + 1, ra = [], rb = [];
       for (var i = 0; i < n; i++) { var x = w[0] + i * SAMPLE; ra.push(rowAt(a, x)); rb.push(rowAt(b, x + s)); }
-      var r = diff(ra, rb);
-      if (r && (!best || r.rms < best.rms - 0.05)) best = { s: s, rms: r.rms, c: r.c, length: w[1] };
+      var r = diff(ra, rb, dz);
+      if (r && (!best || r.rms < best.rms - 0.05)) best = { s: s, rms: r.rms, length: w[1] };
     });
     if (!best) return null;
     best.slide = best.s - base; // extra slide on top of the mark alignment, cm

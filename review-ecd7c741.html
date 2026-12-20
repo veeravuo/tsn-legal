@@ -69,6 +69,8 @@ button:disabled{opacity:.6}
 .ed-sp{flex:1}.ed-name{flex:1;min-width:220px;font:inherit;padding:10px 12px;border-radius:10px;border:0}
 .ed [hidden]{display:none!important}
 .ed-msg{color:#f2c94c;margin:0;font-size:13px}
+.cmp{margin-top:12px}.cmp input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid #d6d2c4}
+.cmp .legend{font-size:13px;margin:8px 0 0;color:#333}.cmp .legend b.a{color:#3d8f87}.cmp .legend b.b{color:#b5674c}
 </style>
 </head>
 <body>
@@ -214,6 +216,28 @@ button:disabled{opacity:.6}
       'var aq=project([AX,AH,0]);ctx.beginPath();ctx.arc(aq[0],aq[1],7,0,6.2832);ctx.fillStyle="#e5322d";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();' +
       'ctx.font="bold 12px -apple-system,Arial";ctx.fillStyle="#fff";ctx.fillText("T18",aq[0]+10,aq[1]-8);}';
   }
+  // All approved scans, fetched once, for "Compare to"
+  var APPROVED = null;
+  function approvedList() { if (!APPROVED) APPROVED = call({ action: 'approved' }).then(function (j) { return j.scans; }).catch(function (e) { APPROVED = null; throw e; }); return APPROVED; }
+  function cmpLabel(q) { return ((q.horse && q.horse.name) || 'Horse') + ' · ' + new Date(q.created_at).toLocaleString(); }
+  function gridOf(q) { return (q.edit && q.edit.points) || (q.shape && q.shape.points) || []; }
+  function spineH(g, x) {
+    var m = 4, P = g.map(function (r) { return r[m]; }).filter(function (q) { return q[3] !== 0; }); if (!P.length) return 0;
+    if (x <= P[0][0]) return P[0][1];
+    for (var k = 0; k < P.length - 1; k++) if (x <= P[k + 1][0]) { var t = (x - P[k][0]) / (P[k + 1][0] - P[k][0]); return P[k][1] + (P[k + 1][1] - P[k][1]) * t; }
+    return P[P.length - 1][1];
+  }
+  // Overlay scan B on scan A, moved so both anatomical marks sit on exactly the same spot
+  function drawCompare(a, b, box) {
+    var A = gridOf(a), B = gridOf(b);
+    if (!a.anchor || !b.anchor) { box.innerHTML = '<p class="legend">Both scans need a mark to line them up.</p>'; return; }
+    var dx = a.anchor.x - b.anchor.x, dy = spineH(A, a.anchor.x) - spineH(B, b.anchor.x);
+    var B2 = B.map(function (r) { return r.map(function (q) { return [q[0] + dx, q[1] + dy, q[2], q[3]]; }); });
+    var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(A)).split('__OV__').join(JSON.stringify(B2)).split('__CUT__').join('1')
+      .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + anchorJs(a) + '\n}\nfunction distSeg(').split('__PHOTO__').join('null').split('__UV__').join('null');
+    box.innerHTML = '<p class="legend"><b class="a">' + esc((a.horse && a.horse.name) || 'This scan') + '</b> (green) and <b class="b">' + esc((b.horse && b.horse.name) || 'Other') + '</b> (orange), lined up on the mark (red dot). ' + esc((b.horse && b.horse.name) || 'Other') + ' moved ' + (Math.abs(dx) / 5).toFixed(1) + ' points ' + (dx >= 0 ? 'towards the tail' : 'towards the withers') + '.</p><div class="back"></div>';
+    var f = document.createElement('iframe'); f.title = 'Comparison'; f.setAttribute('srcdoc', html); box.querySelector('.back').appendChild(f);
+  }
   function card(p, found) {
     var h = p.horse || {}, el = document.createElement('div'); el.className = 'card';
     var bits = [h.breed, h.height_cm ? h.height_cm + ' cm' : '', h.year_of_birth ? 'born ' + h.year_of_birth : ''].filter(Boolean).join(' · ');
@@ -231,7 +255,8 @@ button:disabled{opacity:.6}
       (!(found && p.approved) ? '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip">' + esc(t) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
       (p.photo_url && p.overlay ? '<label class="tog ph"><input type="checkbox"> Photo on 3D</label>' : '') +
-      (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>';
+      (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>' +
+      '<div class="cmp"><input placeholder="Compare to… (type a horse name)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
     var back = el.querySelector('.back'), tog = el.querySelector('.tog input'), ph = el.querySelector('.ph input');
     function drawPhoto() {
       var c = el.querySelector('.photo canvas'); if (!c) return;
@@ -267,6 +292,14 @@ button:disabled{opacity:.6}
           });
         } });
     };
+    var ci = el.querySelector('.cmp input'), cdl = el.querySelector('.cmp datalist');
+    ci.addEventListener('focus', function () { approvedList().then(function (L) {
+      if (cdl.childNodes.length) return;
+      L.forEach(function (q) { if (q.id === p.id) return; var o = document.createElement('option'); o.value = cmpLabel(q); cdl.appendChild(o); });
+    }); });
+    ci.addEventListener('change', function () { approvedList().then(function (L) {
+      var q = L.filter(function (x) { return cmpLabel(x) === ci.value; })[0]; if (q) drawCompare(p, q, el.querySelector('.cmpview'));
+    }); });
     function draw() {
       var pts = (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });

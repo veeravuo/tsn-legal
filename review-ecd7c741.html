@@ -304,14 +304,25 @@ button:disabled{opacity:.6}
           });
         } });
     };
-    var ci = el.querySelector('.cmp input'), cdl = el.querySelector('.cmp datalist');
+    var ci = el.querySelector('.cmp input'), cdl = el.querySelector('.cmp datalist'), cmpMap = {};
+    // On opening the list, compare this scan with every approved scan: each line reads "Name – 72%", best first
     ci.addEventListener('focus', function () { approvedList().then(function (L) {
-      if (cdl.childNodes.length) return;
-      L.forEach(function (q) { if (q.id === p.id) return; var o = document.createElement('option'); o.value = cmpLabel(q); cdl.appendChild(o); });
+      cdl.innerHTML = ''; cmpMap = {};
+      if (!p.anchor) return;
+      var A = gridOf(p), rows = [];
+      L.forEach(function (q) {
+        if (q.id === p.id || !q.anchor) return;
+        var B = gridOf(q), dz = spineH(A, p.anchor.x) - spineH(B, q.anchor.x), r = TSNCompare(A, B, q.anchor.x - p.anchor.x, dz);
+        rows.push({ q: q, score: r ? r.score : -1 });
+      });
+      rows.sort(function (x, y) { return y.score - x.score; });
+      rows.forEach(function (o) {
+        var label = ((o.q.horse && o.q.horse.name) || 'Horse') + ' – ' + (o.score < 0 ? 'can’t compare' : o.score + '%');
+        if (cmpMap[label]) return; cmpMap[label] = o.q;
+        var opt = document.createElement('option'); opt.value = label; cdl.appendChild(opt);
+      });
     }); });
-    ci.addEventListener('change', function () { approvedList().then(function (L) {
-      var q = L.filter(function (x) { return cmpLabel(x) === ci.value; })[0]; if (q) drawCompare(p, q, el.querySelector('.cmpview'));
-    }); });
+    ci.addEventListener('change', function () { var q = cmpMap[ci.value]; if (q) drawCompare(p, q, el.querySelector('.cmpview')); });
     function draw() {
       var pts = (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });

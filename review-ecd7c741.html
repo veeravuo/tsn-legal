@@ -126,6 +126,7 @@ button:disabled{opacity:.6}
 </main>
 <script src="viewer3d.js"></script>
 <script src="review-edit.js"></script>
+<script src="review-compare.js"></script>
 <script>
 (function () {
   var URL_ = 'https://wbhfqqcefnztfmyjuyfz.supabase.co', KEY = 'sb_publishable_EB4ea8seFeKOtRejMNKPww_I41PngZa';
@@ -231,11 +232,13 @@ button:disabled{opacity:.6}
   function drawCompare(a, b, box) {
     var A = gridOf(a), B = gridOf(b);
     if (!a.anchor || !b.anchor) { box.innerHTML = '<p class="legend">Both scans need a mark to line them up.</p>'; return; }
-    var dx = a.anchor.x - b.anchor.x, dy = spineH(A, a.anchor.x) - spineH(B, b.anchor.x);
+    var res = TSNCompare(A, B, b.anchor.x - a.anchor.x);
+    if (!res) { box.innerHTML = '<p class="legend">These two scans overlap by less than 30 cm once lined up, so they can’t be compared.</p>'; return; }
+    var dx = -res.s, dy = -res.c;
     var B2 = B.map(function (r) { return r.map(function (q) { return [q[0] + dx, q[1] + dy, q[2], q[3]]; }); });
     var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(A)).split('__OV__').join(JSON.stringify(B2)).split('__CUT__').join('1')
       .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + anchorJs(a) + '\n}\nfunction distSeg(').split('__PHOTO__').join('null').split('__UV__').join('null');
-    box.innerHTML = '<p class="legend"><b class="a">' + esc((a.horse && a.horse.name) || 'This scan') + '</b> (green) and <b class="b">' + esc((b.horse && b.horse.name) || 'Other') + '</b> (orange), lined up on the mark (red dot). ' + esc((b.horse && b.horse.name) || 'Other') + ' moved ' + (Math.abs(dx) / 5).toFixed(1) + ' points ' + (dx >= 0 ? 'towards the tail' : 'towards the withers') + '.</p><div class="back"></div>';
+    box.innerHTML = '<p class="legend"><b class="a">' + esc((a.horse && a.horse.name) || 'This scan') + '</b> (green) and <b class="b">' + esc((b.horse && b.horse.name) || 'Other') + '</b> (orange), lined up on the mark (red dot). <b>Match ' + res.score + '%</b>. Lined up on the marks, then slid ' + (Math.abs(res.slide) < 0.25 ? 'not at all' : (Math.abs(res.slide) / 5).toFixed(1) + ' points ' + (res.slide < 0 ? 'towards the tail' : 'towards the withers')) + ' for the best match (at most 1 point either way). Compared over ' + (res.length / 5 + 1).toFixed(0) + ' points.</p><div class="back"></div>';
     var f = document.createElement('iframe'); f.title = 'Comparison'; f.setAttribute('srcdoc', html); box.querySelector('.back').appendChild(f);
   }
   function card(p, found) {

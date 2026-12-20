@@ -1,0 +1,47 @@
+// Comparison for the review page: the same method as the app's compareBacks (src/shape.ts), with one change:
+// the slide search starts from the anatomical marks lined up, then slides up to 5 cm either way (0.5 cm steps).
+// Match % uses the app's formula: 100 * exp(-(rms / 1.89)^2).
+(function () {
+  var SAMPLE = 2.5, STEP = 0.5, MAX_SLIDE = 5, MIN_OVERLAP = 30, SPREAD = 1.89;
+  function seen(q) { return q[3] !== 0; }
+  function extent(p) { return [p[0][0][0], p[p.length - 1][0][0]]; }
+  function rowAt(p, x) {
+    var i = 0; while (i < p.length - 2 && x > p[i + 1][0][0]) i++;
+    var x0 = p[i][0][0], x1 = p[i + 1][0][0], f = Math.min(1, Math.max(0, (x - x0) / ((x1 - x0) || 1)));
+    return p[i].map(function (q, j) { var r = p[i + 1][j]; return [x, q[1] + (r[1] - q[1]) * f, q[2] + (r[2] - q[2]) * f, seen(q) && seen(r) ? 1 : 0]; });
+  }
+  // height level and sideways lean only (as the app's search does): h = c + q*z
+  function fitPlane(s) {
+    var n = s.length, sz = 0, sh = 0, szz = 0, szh = 0;
+    s.forEach(function (e) { sz += e.z; sh += e.h; szz += e.z * e.z; szh += e.z * e.h; });
+    var den = n * szz - sz * sz, q = Math.abs(den) < 1e-9 ? 0 : (n * szh - sz * sh) / den;
+    return { c: (sh - q * sz) / n, q: q };
+  }
+  function diff(ra, rb) {
+    var d = [];
+    ra.forEach(function (r, i) { r.forEach(function (q, j) { var o = rb[i][j]; if (seen(q) && seen(o)) d.push({ z: (q[2] + o[2]) / 2, h: o[1] - q[1] }); }); });
+    if (d.length < 20) return null;
+    var pl = fitPlane(d), ss = 0;
+    d.forEach(function (e) { var v = e.h - (pl.c + pl.q * e.z); ss += v * v; });
+    return { rms: Math.sqrt(ss / d.length), c: pl.c };
+  }
+  // a, b: grids. base: where b's mark sits relative to a's mark (b.x - a.x), so b at x + base lines the marks up.
+  window.TSNCompare = function (a, b, base) {
+    var A = extent(a), B = extent(b);
+    function win(s) { var lo = Math.max(A[0], B[0] - s), hi = Math.min(A[1], B[1] - s); return [lo, hi - lo]; }
+    var slides = [];
+    for (var k = -Math.round(MAX_SLIDE / STEP); k <= Math.round(MAX_SLIDE / STEP); k++) { var s = base + k * STEP; if (win(s)[1] >= MIN_OVERLAP - 1e-9) slides.push(s); }
+    slides.sort(function (x, y) { return Math.abs(x - base) - Math.abs(y - base) || x - y; });
+    var best = null;
+    slides.forEach(function (s) {
+      var w = win(s), n = Math.floor(w[1] / SAMPLE + 1e-9) + 1, ra = [], rb = [];
+      for (var i = 0; i < n; i++) { var x = w[0] + i * SAMPLE; ra.push(rowAt(a, x)); rb.push(rowAt(b, x + s)); }
+      var r = diff(ra, rb);
+      if (r && (!best || r.rms < best.rms - 0.05)) best = { s: s, rms: r.rms, c: r.c, length: w[1] };
+    });
+    if (!best) return null;
+    best.slide = best.s - base; // extra slide on top of the mark alignment, cm
+    best.score = Math.max(0, Math.min(99, Math.round(100 * Math.exp(-Math.pow(best.rms / SPREAD, 2)))));
+    return best;
+  };
+})();

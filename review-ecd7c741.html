@@ -67,6 +67,7 @@ button:disabled{opacity:.6}
 .ed-cv{flex:1;min-height:0;width:100%;touch-action:none;background:#141414;border-radius:10px}
 .ed-bar,.ed-save{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ed-bar button{font-size:13px;padding:8px 14px;background:#2d2d2d}
 .ed-sp{flex:1}.ed-name{flex:1;min-width:220px;font:inherit;padding:10px 12px;border-radius:10px;border:0}
+.ed [hidden]{display:none!important}
 .ed-msg{color:#f2c94c;margin:0;font-size:13px}
 </style>
 </head>
@@ -218,7 +219,7 @@ button:disabled{opacity:.6}
       (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + '</b></div>' : '') +
       (p.photo_url ? '<div class="photo"><canvas></canvas></div>' : '') +
       '<div class="back"></div>' +
-      '<div class="row">' + (p.photo_url && p.overlay ? '<button class="small t18">' + (p.anchor ? 'Move T18 mark' : 'Mark T18 on photo') + '</button>' : '') + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
+      '<div class="row">' + '<button class="small t18">' + (p.anchor ? 'Move T18' : 'Mark T18') + '</button>' + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
       (!(found && p.approved) ? '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip">' + esc(t) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
       (p.photo_url && p.overlay ? '<label class="tog ph"><input type="checkbox"> Photo on 3D</label>' : '') +
@@ -235,25 +236,22 @@ button:disabled{opacity:.6}
         ov.forEach(function (cut) { g.beginPath(); cut.forEach(function (q, k) { if (k) g.lineTo(q[0] * w, q[1] * h); else g.moveTo(q[0] * w, q[1] * h); }); g.stroke(); });
         ov.forEach(function (cut, i) { cut.forEach(function (q, j) { var unseen = sp[i] && sp[i][j] && sp[i][j][3] === 0;
           g.beginPath(); g.arc(q[0] * w, q[1] * h, unseen ? 6 : 4, 0, 6.2832); g.fillStyle = unseen ? '#e5322d' : '#7acec4'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); }); });
-        if (p.anchor) { var ax = p.anchor.u * w, ay = p.anchor.v * h; g.beginPath(); g.arc(ax, ay, 11, 0, 6.2832); g.lineWidth = 4; g.strokeStyle = '#fa953d'; g.stroke();
+        if (p.anchor && p.anchor.u >= 0) { var ax = p.anchor.u * w, ay = p.anchor.v * h; g.beginPath(); g.arc(ax, ay, 11, 0, 6.2832); g.lineWidth = 4; g.strokeStyle = '#fa953d'; g.stroke();
           g.font = 'bold 22px -apple-system,Arial'; g.fillStyle = '#fa953d'; g.fillText('T18', ax + 15, ay + 7); }
       };
       im.src = p.photo_url;
     }
-    var marking = false, t18 = el.querySelector('.t18'), pc = el.querySelector('.photo canvas'), aerr = function (m) { $('aerr').textContent = m; $('aerr').hidden = false; };
-    if (t18) t18.onclick = function () { marking = !marking; t18.classList.toggle('on', marking); el.querySelector('.photo').classList.toggle('marking', marking); t18.textContent = marking ? 'Tap the T18 mark on the photo' : (p.anchor ? 'Move T18 mark' : 'Mark T18 on photo'); };
-    if (pc) pc.addEventListener('click', function (e) {
-      if (!marking) return;
-      var r = pc.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height, best = null, bd = 1e9;
-      (p.overlay || []).forEach(function (cut, i) { cut.forEach(function (q, j) { var d = Math.hypot((q[0] - u) * r.width, (q[1] - v) * r.height); if (d < bd) { bd = d; best = [i, j]; } }); });
-      var sp = (p.shape && p.shape.points) || [], x = best && sp[best[0]] ? sp[best[0]][best[1]][0] : null;
-      var a = { u: u, v: v, i: best ? best[0] : -1, j: best ? best[1] : -1, x: x };
-      call({ action: 'label', id: p.id, kind: 'anchor', anchor: a }).then(function () { p.anchor = a; marking = false; t18.classList.remove('on'); el.querySelector('.photo').classList.remove('marking'); t18.textContent = 'Move T18 mark'; drawPhoto(); })
-        .catch(function (e2) { if (e2 === 'signin') showSignin('Please sign in again.'); else aerr('The T18 mark didn’t save. Try again.'); });
-    });
+    var aerr = function (m) { $('aerr').textContent = m; $('aerr').hidden = false; };
+    el.querySelector('.t18').onclick = function () {
+      var g = (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
+      TSNEdit({ mode: 't18', grid: g, anchorX: p.anchor ? p.anchor.x : null, onSave: function (x) {
+        var a = { u: -1, v: -1, i: Math.round(x / 5), j: 4, x: x };
+        return call({ action: 'label', id: p.id, kind: 'anchor', anchor: a }).then(function () { p.anchor = a; el.querySelector('.t18').textContent = 'Move T18'; });
+      } });
+    };
     el.querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { c.classList.toggle('on'); }; });
     el.querySelector('.edit').onclick = function () {
-      TSNEdit({ grid: (p.edit && p.edit.points) || (p.shape && p.shape.points) || [], names: ACTIONS,
+      TSNEdit({ grid: (p.edit && p.edit.points) || (p.shape && p.shape.points) || [], base: (p.shape && p.shape.points) || [], names: ACTIONS,
         onSave: function (pts, edited, name) {
           return call({ action: 'label', id: p.id, kind: 'edit', points: pts, edited: edited, name: name }).then(function () {
             p.edit = { points: pts, edited: edited, action: name }; if (ACTIONS.indexOf(name) < 0) ACTIONS.push(name);

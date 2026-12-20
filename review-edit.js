@@ -8,17 +8,19 @@
 
   window.TSNEdit = function (opts) {
     // opts: { grid, names, onSave(points, edited, name) -> Promise, onClose() }
-    var orig = clone(opts.grid), G = clone(opts.grid), sel = {}, undo = [];
+    var orig = clone(opts.base || opts.grid), G = clone(opts.grid), sel = {}, undo = [];
+    var T18 = opts.mode === 't18', anchorX = opts.anchorX == null ? null : opts.anchorX;
     var wrap = document.createElement('div'); wrap.className = 'ed-wrap';
     wrap.innerHTML =
       '<div class="ed">' +
-      '<div class="ed-top"><b>Edit points</b><span class="ed-help">Click a point to select it. Shift-click to add or remove. Shift-drag on empty space to box-select. Drag elsewhere to rotate. Drag a gizmo arrow to move the selected points.</span><button class="ed-x" title="Close">×</button></div>' +
+      '<div class="ed-top"><b>' + (T18 ? 'Mark T18' : 'Edit points') + '</b><span class="ed-help">' + (T18 ? 'Drag to rotate. The spine is the thick white line.' : 'Click a point to select it. Shift-click to add or remove. Shift-drag on empty space to box-select. Drag elsewhere to rotate. Drag a gizmo arrow to move the selected points.') + '</span><button class="ed-x" title="Close">×</button></div>' +
       '<canvas class="ed-cv"></canvas>' +
-      '<div class="ed-bar">' +
+      (T18 ? '<div class="ed-save"><span class="ed-help" style="color:#fff">Click on the spine line where T18 is. The orange line shows your mark.</span><button class="ed-t18">Save T18 mark</button></div>' : '') +
+      '<div class="ed-bar"' + (T18 ? ' hidden' : '') + '>' +
       '<button data-a="mirror">Mirror</button><button data-a="fill">Fill from neighbours</button><button data-a="smooth">Smooth</button><button data-a="remove">Remove</button>' +
       '<span class="ed-sp"></span><button data-a="all">Select all</button><button data-a="none">Select none</button><button data-a="undo">Undo</button><button data-a="reset">Reset</button>' +
       '</div>' +
-      '<div class="ed-save"><input class="ed-name" list="ed-names" placeholder="Name this edit, e.g. Hide mane on one side of withers"><datalist id="ed-names"></datalist><button class="ed-ok">Save edit</button></div>' +
+      '<div class="ed-save"' + (T18 ? ' hidden' : '') + '><input class="ed-name" list="ed-names" placeholder="Name this edit, e.g. Hide mane on one side of withers"><datalist id="ed-names"></datalist><button class="ed-ok">Save edit</button></div>' +
       '<p class="ed-msg" hidden></p>' +
       '</div>';
     document.body.appendChild(wrap);
@@ -71,6 +73,7 @@
         if (j < NV - 1) line(P[i][j], P[i][j + 1], (q[3] && G[i][j + 1][3]) ? 'rgba(214,236,226,0.55)' : 'rgba(229,50,45,0.35)', i % 1 === 0 ? 1.2 : 1);
         if (i < NU - 1) line(P[i][j], P[i + 1][j], (q[3] && G[i + 1][j][3]) ? 'rgba(214,236,226,0.25)' : 'rgba(229,50,45,0.2)', 1);
       }
+      if (T18) { var m = Math.floor(NV / 2); for (var si = 0; si < NU - 1; si++) if (G[si][m][3] && G[si + 1][m][3]) line(P[si][m], P[si + 1][m], '#fff', 4); }
       var order = []; for (var a = 0; a < NU; a++) for (var b = 0; b < NV; b++) order.push([a, b, P[a][b][2]]);
       order.sort(function (x, y) { return x[2] - y[2]; });
       order.forEach(function (o) {
@@ -85,7 +88,28 @@
         ctx.beginPath(); ctx.arc(g.p1[0], g.p1[1], 7, 0, 6.2832); ctx.fillStyle = g.a.c; ctx.fill();
         ctx.fillStyle = '#fff'; ctx.font = '11px -apple-system,Arial'; ctx.fillText(g.a.n, g.p1[0] + 9, g.p1[1] + 4);
       });
+      if (anchorX != null) {
+        var a0 = spineAt(anchorX); if (a0) { var L = [anchorX, a0, -18], R = [anchorX, a0, 18], pl = proj(L), pr = proj(R), pm = proj([anchorX, a0 + 2, 0]);
+          line(pl, pr, '#fa953d', 3); ctx.fillStyle = '#fa953d'; ctx.font = 'bold 14px -apple-system,Arial'; ctx.fillText('T18', pm[0] + 6, pm[1] - 6); }
+      }
       if (box) { ctx.strokeStyle = '#fff'; ctx.setLineDash([4, 4]); ctx.strokeRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); ctx.setLineDash([]); }
+    }
+    // Height of the spine (middle point of each cut) at a position along the back
+    function spineAt(x) {
+      var m = Math.floor(NV / 2), pts = G.map(function (r) { return r[m]; }).filter(function (q) { return q[3] !== 0; });
+      if (!pts.length) return null; if (x <= pts[0][0]) return pts[0][1];
+      for (var k = 0; k < pts.length - 1; k++) if (x <= pts[k + 1][0]) { var t = (x - pts[k][0]) / (pts[k + 1][0] - pts[k][0]); return pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t; }
+      return pts[pts.length - 1][1];
+    }
+    // Where along the back a click lands: the closest spot on the spine line on screen
+    function spinePick(x, y) {
+      var m = Math.floor(NV / 2), best = null, bd = 40;
+      for (var i = 0; i < NU - 1; i++) {
+        var a = G[i][m], b = G[i + 1][m]; if (!a[3] || !b[3]) continue;
+        var pa = proj(a), pb = proj(b), dx = pb[0] - pa[0], dy = pb[1] - pa[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - pa[0]) * dx + (y - pa[1]) * dy) / l)) : 0;
+        var d = Math.hypot(x - (pa[0] + t * dx), y - (pa[1] + t * dy)); if (d < bd) { bd = d; best = a[0] + (b[0] - a[0]) * t; }
+      }
+      return best;
     }
     function nearestPoint(x, y) {
       var best = -1, bd = 12;
@@ -97,6 +121,7 @@
     var down = null, box = null;
     cv.addEventListener('pointerdown', function (e) {
       var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; cv.setPointerCapture(e.pointerId);
+      if (T18) { var ax = spinePick(x, y); if (ax != null) { anchorX = ax; draw(); down = null; return; } down = { mode: 'rot', x: x, y: y }; return; }
       var gz = gizmo();
       if (gz) for (var n = 0; n < 3; n++) if (Math.hypot(gz[n].p1[0] - x, gz[n].p1[1] - y) < 12) { push(); down = { mode: 'axis', g: gz[n], x: x, y: y }; return; }
       var k = nearestPoint(x, y);
@@ -172,6 +197,12 @@
       if (!name) { msg.textContent = 'Name this edit before saving.'; msg.hidden = false; return; }
       var bt = wrap.querySelector('.ed-ok'); bt.disabled = true;
       opts.onSave(G, edited, name).then(close).catch(function () { bt.disabled = false; msg.textContent = 'That didn’t save. Try again.'; msg.hidden = false; });
+    };
+    var t18b = wrap.querySelector('.ed-t18');
+    if (t18b) t18b.onclick = function () {
+      if (anchorX == null) { msg.textContent = 'Click on the spine line first.'; msg.hidden = false; return; }
+      t18b.disabled = true;
+      opts.onSave(anchorX).then(close).catch(function () { t18b.disabled = false; msg.textContent = 'That didn’t save. Try again.'; msg.hidden = false; });
     };
     window.addEventListener('resize', resize);
     requestAnimationFrame(resize);

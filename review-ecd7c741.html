@@ -228,7 +228,16 @@ button:disabled{opacity:.6}
   function approvedList() { if (!APPROVED) APPROVED = call({ action: 'approved' }).then(function (j) { return j.scans; }).catch(function (e) { APPROVED = null; throw e; }); return APPROVED; }
   function cmpLabel(q) { return ((q.horse && q.horse.name) || 'Horse') + ' · ' + new Date(q.created_at).toLocaleString(); }
   // 2 cm test versions (label kind 'test', action '2 cm grid'): used for 3D and Compare when the switch at the top is on
-  function isDense(q) { return !!(q.test && /^2 cm/.test(q.test.action || '')); }
+  // 3D viewer: on a dense grid that nests the old one (19 cuts = every 2.5 cm), the surface uses every point but cut lines
+  // and spine dots are drawn only on the old cuts (every other one)
+  function VTPL() {
+    return window.TSN_VIEWER_TEMPLATE
+      .split('var NU=ctrl.length, NV=ctrl[0].length;').join('var NU=ctrl.length, NV=ctrl[0].length, CS=(NU>10&&(NU-1)%9===0)?(NU-1)/9:1;')
+      .split('for(var c=0;c<NU;c++){if(c!==sel)runs').join('for(var c=0;c<NU;c+=CS){if(c!==sel)runs')
+      .split('for(var d2=0;d2<NU;d2++)').join('for(var d2=0;d2<NU;d2+=CS)')
+      .split('for(var ic=0;ic<NU;ic++)').join('for(var ic=0;ic<NU;ic+=CS)');
+  }
+  function isDense(q) { return !!(q.test && /cm grid/.test(q.test.action || '')); }
   document.addEventListener('change', function (e) {
     if (!e.target || e.target.id !== 'dense2') return;
     document.querySelectorAll('.tst input').forEach(function (c) { c.checked = e.target.checked; c.dispatchEvent(new Event('change')); });
@@ -251,7 +260,7 @@ button:disabled{opacity:.6}
     // along: the final slide; height: fixed at the marks, never changed by the slide
     var dx = -res.s, dy = dz;
     var B2 = B.map(function (r) { return r.map(function (q) { return [q[0] + dx, q[1] + dy, q[2], q[3]]; }); });
-    var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(A)).split('__OV__').join(JSON.stringify(B2)).split('__CUT__').join('1')
+    var html = VTPL().split('__CTRL__').join(JSON.stringify(A)).split('__OV__').join(JSON.stringify(B2)).split('__CUT__').join('1')
       .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + dotsJs([
         { x: a.anchor.x, h: spineH(A, a.anchor.x), fill: '#e5322d', label: ((a.horse && a.horse.name) || 'This scan') + ' mark' },
         { x: b.anchor.x + dx, h: spineH(B, b.anchor.x) + dy, fill: '#ffd23f', label: ((b.horse && b.horse.name) || 'Other') + ' mark', below: true }]) + '\n}\nfunction distSeg(').split('__PHOTO__').join('null').split('__UV__').join('null');
@@ -384,7 +393,7 @@ button:disabled{opacity:.6}
       var tst = el.querySelector('.tst input');
       var pts = (tst && tst.checked && p.test.points) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
-      var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(pts)).split('__OV__').join('null').split('__CUT__').join('1')
+      var html = VTPL().split('__CTRL__').join(JSON.stringify(pts)).split('__OV__').join('null').split('__CUT__').join('1')
         .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + anchorJs(p) + '\n}\nfunction distSeg(').split('__PHOTO__').join(ph && ph.checked ? JSON.stringify(p.photo_url) : 'null').split('__UV__').join(ph && ph.checked ? JSON.stringify(p.overlay) : 'null');
       var f = document.createElement('iframe'); f.title = 'Back shape'; f.setAttribute('srcdoc', html); back.innerHTML = ''; back.appendChild(f);
     }

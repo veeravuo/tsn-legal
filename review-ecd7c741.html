@@ -259,7 +259,7 @@ button:disabled{opacity:.6}
     el.innerHTML = '<h3>' + esc(h.name || 'Horse') + '</h3>' +
       '<div class="meta">' + esc(bits || 'No details') + '</div>' +
       '<div class="meta">Saddles: ' + esc(p.saddles.length ? p.saddles.join('; ') : 'none yet') + '</div>' +
-      '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + '</div>' + badge +
+      '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + (p.shape && typeof p.shape.tilted === 'number' ? ' · tilted ' + Math.round(p.shape.tilted * 100) + '% of the scan' : '') + '</div>' + badge +
       (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + '</b></div>' : '') +
       (p.photo_url ? '<div class="photo"><canvas></canvas></div>' : '') +
       '<div class="back"></div>' +

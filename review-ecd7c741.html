@@ -235,7 +235,8 @@ button:disabled{opacity:.6}
       .split('var NU=ctrl.length, NV=ctrl[0].length;').join('var NU=ctrl.length, NV=ctrl[0].length, CS=(NU>10&&(NU-1)%9===0)?(NU-1)/9:1;')
       .split('for(var c=0;c<NU;c++){if(c!==sel)runs').join('for(var c=0;c<NU;c+=CS){if(c!==sel)runs')
       .split('for(var d2=0;d2<NU;d2++)').join('for(var d2=0;d2<NU;d2+=CS)')
-      .split('for(var ic=0;ic<NU;ic++)').join('for(var ic=0;ic<NU;ic+=CS)');
+      .split('for(var ic=0;ic<NU;ic++)').join('for(var ic=0;ic<NU;ic+=CS)')
+      .split('var sel=Math.max(0,Math.min(NU-1,startCut));').join('var sel=Math.max(0,Math.min(NU-1,startCut*CS));');
   }
   function isDense(q) { return !!(q.test && /cm grid/.test(q.test.action || '')); }
   document.addEventListener('change', function (e) {

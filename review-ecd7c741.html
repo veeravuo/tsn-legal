@@ -261,7 +261,8 @@ button:disabled{opacity:.6}
       '<div class="meta">Saddles: ' + esc(p.saddles.length ? p.saddles.join('; ') : 'none yet') + '</div>' +
       '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + (p.shape && typeof p.shape.tilted === 'number' ? ' · tilted ' + Math.round(p.shape.tilted * 100) + '% of the scan' : '') + '</div>' + badge +
       (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + '</b></div>' : '') +
-      (p.photo_url ? '<div class="photo"><canvas></canvas></div>' : '') +
+      (p.photo_url ? '<div class="photo"><canvas></canvas></div>' +
+        '<div class="row"><button class="small spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button><button class="small spn-ok" hidden>Save spine</button><button class="small spn-x" hidden>Cancel</button><span class="meta spn-help" hidden>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span></div>' : '') +
       '<div class="back"></div>' +
       '<div class="row">' + '<button class="small t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button>' + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
       (!(found && p.approved) ? '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip">' + esc(t) + '</button>'; }).join('') + '</div>' : '') +
@@ -270,10 +271,17 @@ button:disabled{opacity:.6}
       (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>' +
       '<div class="cmp"><input placeholder="Compare to… (type a horse name)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
     var back = el.querySelector('.back'), tog = el.querySelector('.tog input'), ph = el.querySelector('.ph input');
+    var phImg = null, spEdit = null;
     function drawPhoto() {
       var c = el.querySelector('.photo canvas'); if (!c) return;
+      if (phImg) return paintPhoto();
       var im = new Image();
-      im.onload = function () {
+      im.onload = function () { phImg = im; paintPhoto(); };
+      im.src = p.photo_url;
+    }
+    function paintPhoto() {
+      var c = el.querySelector('.photo canvas'), im = phImg; if (!c || !im) return;
+      (function () {
         var w = 960, h = Math.round(960 * im.height / im.width); c.width = w; c.height = h;
         var g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h);
         var ov = p.overlay || [], sp = (p.shape && p.shape.points) || [];
@@ -283,9 +291,45 @@ button:disabled{opacity:.6}
           g.beginPath(); g.arc(q[0] * w, q[1] * h, unseen ? 6 : 4, 0, 6.2832); g.fillStyle = unseen ? '#e5322d' : '#7acec4'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); }); });
         if (p.anchor && p.anchor.u >= 0) { var ax = p.anchor.u * w, ay = p.anchor.v * h; g.beginPath(); g.arc(ax, ay, 11, 0, 6.2832); g.lineWidth = 4; g.strokeStyle = '#fa953d'; g.stroke();
           g.font = 'bold 22px -apple-system,Arial'; g.fillStyle = '#fa953d'; g.fillText('T13–15', ax + 15, ay + 7); }
-      };
-      im.src = p.photo_url;
+        // Spine line marked by hand (pink): M = mane end, T = tail end
+        var sl = spEdit || p.spine;
+        if (sl) {
+          g.beginPath(); g.moveTo(sl[0][0] * w, sl[0][1] * h); g.lineTo(sl[1][0] * w, sl[1][1] * h);
+          g.lineWidth = spEdit ? 4 : 3; g.strokeStyle = '#ff4fd8'; g.setLineDash(spEdit ? [] : [10, 6]); g.stroke(); g.setLineDash([]);
+          if (spEdit) sl.forEach(function (q, k) { g.beginPath(); g.arc(q[0] * w, q[1] * h, 16, 0, 6.2832); g.fillStyle = 'rgba(255,79,216,0.35)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ff4fd8'; g.stroke();
+            g.font = 'bold 18px -apple-system,Arial'; g.fillStyle = '#fff'; g.fillText(k ? 'T' : 'M', q[0] * w - 6, q[1] * h + 6); });
+        }
+      })();
     }
+    // Mark spine: two points on the photo, saved as a 'spine' label ([[u, v], [u, v]] from 0 to 1, mane end first)
+    (function () {
+      var bt = el.querySelector('.spn'); if (!bt) return;
+      var ok = el.querySelector('.spn-ok'), cx = el.querySelector('.spn-x'), help = el.querySelector('.spn-help'), c = el.querySelector('.photo canvas'), drag = -1;
+      var ui = function (on) { bt.hidden = on; ok.hidden = !on; cx.hidden = !on; help.hidden = !on; el.querySelector('.photo').classList.toggle('marking', on); c.style.touchAction = on ? 'none' : ''; };
+      bt.onclick = function () {
+        var ov = p.overlay || [], mid = ov[0] ? Math.floor(ov[0].length / 2) : 0;
+        // start from the saved line, else from the app's own spine (middle point of the first and last cut), else the middle of the photo
+        spEdit = p.spine ? [p.spine[0].slice(), p.spine[1].slice()] : ov.length > 1 ? [ov[0][mid].slice(0, 2), ov[ov.length - 1][mid].slice(0, 2)] : [[0.5, 0.2], [0.5, 0.8]];
+        ui(true); paintPhoto();
+      };
+      cx.onclick = function () { spEdit = null; ui(false); paintPhoto(); };
+      ok.onclick = function () {
+        var sp = spEdit.map(function (q) { return [Math.round(q[0] * 10000) / 10000, Math.round(q[1] * 10000) / 10000]; });
+        ok.disabled = true;
+        call({ action: 'label', id: p.id, kind: 'spine', spine: sp }).then(function () { p.spine = sp; spEdit = null; ui(false); bt.textContent = 'Move spine'; paintPhoto(); })
+          .catch(function () { aerr('The spine line could not be saved. Try again.'); }).then(function () { ok.disabled = false; });
+      };
+      var pos = function (e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+      c.addEventListener('pointerdown', function (e) {
+        if (!spEdit) return;
+        var q = pos(e), r = c.getBoundingClientRect(), best = -1, bd = 40;
+        spEdit.forEach(function (s2, k) { var d = Math.hypot((s2[0] - q[0]) * r.width, (s2[1] - q[1]) * r.height); if (d < bd) { bd = d; best = k; } });
+        if (best < 0) return;
+        drag = best; c.setPointerCapture(e.pointerId); e.preventDefault();
+      });
+      c.addEventListener('pointermove', function (e) { if (drag < 0 || !spEdit) return; var q = pos(e); spEdit[drag] = [Math.min(1, Math.max(0, q[0])), Math.min(1, Math.max(0, q[1]))]; paintPhoto(); });
+      c.addEventListener('pointerup', function () { drag = -1; });
+    })();
     var aerr = function (m) { $('aerr').textContent = m; $('aerr').hidden = false; };
     el.querySelector('.t18').onclick = function () {
       var g = (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];

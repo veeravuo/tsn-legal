@@ -291,7 +291,7 @@ button:disabled{opacity:.6}
       (p.photo_url && p.overlay ? '<label class="tog ph"><input type="checkbox"> Photo on 3D</label>' : '') +
       (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>' +
       '<div class="cmp"><input placeholder="Compare to… (type a horse name)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
-    var back = el.querySelector('.back'), tog = el.querySelector('.tog input'), ph = el.querySelector('.ph input');
+    var back = el.querySelector('.back'), tog = el.querySelector('.tog:not(.tst):not(.ph) input'), ph = el.querySelector('.ph input');
     var phImg = null, spEdit = null;
     function drawPhoto() {
       var c = el.querySelector('.photo canvas'); if (!c) return;

@@ -238,6 +238,8 @@ button:disabled{opacity:.6}
       .split('for(var ic=0;ic<NU;ic++)').join('for(var ic=0;ic<NU;ic+=CS)')
       .split('var sel=Math.max(0,Math.min(NU-1,startCut));').join('var sel=Math.max(0,Math.min(NU-1,startCut*CS));');
   }
+  // Comparison always uses the old points (every 5 cm along, 4 cm across); on a nested dense grid that is every other cut and point
+  function sparse(g) { if (!g || g.length !== 19) return g; return g.filter(function (r, k) { return k % 2 === 0; }).map(function (r) { return r.filter(function (q, j) { return j % 2 === 0; }); }); }
   function isDense(q) { return !!(q.test && /cm grid/.test(q.test.action || '')); }
   document.addEventListener('change', function (e) {
     if (!e.target || e.target.id !== 'dense2') return;
@@ -256,7 +258,7 @@ button:disabled{opacity:.6}
     var A = gridOf(a), B = gridOf(b);
     if (!A || !B) { box.innerHTML = '<p class="legend">Both scans need a 2 cm test version to compare with the switch on.</p>'; return; }
     if (!a.anchor || !b.anchor) { box.innerHTML = '<p class="legend">Both scans need a mark to line them up.</p>'; return; }
-    var dz = spineH(A, a.anchor.x) - spineH(B, b.anchor.x), res = TSNCompare(A, B, b.anchor.x - a.anchor.x, dz);
+    var dz = spineH(A, a.anchor.x) - spineH(B, b.anchor.x), res = TSNCompare(sparse(A), sparse(B), b.anchor.x - a.anchor.x, dz);
     if (!res) { box.innerHTML = '<p class="legend">These two scans overlap by less than 30 cm once lined up, so they can’t be compared.</p>'; return; }
     // along: the final slide; height: fixed at the marks, never changed by the slide
     var dx = -res.s, dy = dz;
@@ -379,7 +381,7 @@ button:disabled{opacity:.6}
       L.forEach(function (q) {
         if (q.id === p.id || !q.anchor) return;
         var B = gridOf(q); if (!B) return;
-        var dz = spineH(A, p.anchor.x) - spineH(B, q.anchor.x), r = TSNCompare(A, B, q.anchor.x - p.anchor.x, dz);
+        var dz = spineH(A, p.anchor.x) - spineH(B, q.anchor.x), r = TSNCompare(sparse(A), sparse(B), q.anchor.x - p.anchor.x, dz);
         rows.push({ q: q, score: r ? r.score : -1 });
       });
       rows.sort(function (x, y) { return y.score - x.score; });

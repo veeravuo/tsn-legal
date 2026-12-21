@@ -264,6 +264,7 @@ button:disabled{opacity:.6}
       (p.photo_url ? '<div class="photo"><canvas></canvas></div>' +
         '<div class="row"><button class="small spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button><button class="small spn-ok" hidden>Save spine</button><button class="small spn-x" hidden>Cancel</button><span class="meta spn-help" hidden>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span></div>' : '') +
       '<div class="back"></div>' +
+      (p.test ? '<label class="tog tst"><input type="checkbox"> Show test: ' + esc(p.test.action) + '</label>' : '') +
       '<div class="row">' + '<button class="small t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button>' + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
       (!(found && p.approved) ? '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip">' + esc(t) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
@@ -370,13 +371,14 @@ button:disabled{opacity:.6}
     }); });
     ci.addEventListener('change', function () { var q = cmpMap[ci.value]; if (q) drawCompare(p, q, el.querySelector('.cmpview')); });
     function draw() {
-      var pts = (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
+      var tst = el.querySelector('.tst input');
+      var pts = (tst && tst.checked && p.test.points) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
       var html = window.TSN_VIEWER_TEMPLATE.split('__CTRL__').join(JSON.stringify(pts)).split('__OV__').join('null').split('__CUT__').join('1')
         .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + anchorJs(p) + '\n}\nfunction distSeg(').split('__PHOTO__').join(ph && ph.checked ? JSON.stringify(p.photo_url) : 'null').split('__UV__').join(ph && ph.checked ? JSON.stringify(p.overlay) : 'null');
       var f = document.createElement('iframe'); f.title = 'Back shape'; f.setAttribute('srcdoc', html); back.innerHTML = ''; back.appendChild(f);
     }
-    tog.onchange = draw; if (ph) ph.onchange = draw;
+    tog.onchange = draw; if (ph) ph.onchange = draw; if (el.querySelector('.tst input')) el.querySelector('.tst input').onchange = draw;
     if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); drawPhoto(); draw(); } }, { rootMargin: '300px' }); io.observe(back); } else { drawPhoto(); draw(); }
     function act(action) {
       var bs = el.querySelectorAll('.row button'); bs.forEach(function (b) { b.disabled = true; });

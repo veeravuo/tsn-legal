@@ -100,7 +100,7 @@ button:disabled{opacity:.6}
 <h2>Find a horse</h2>
 <div class="box">
 <div class="row" style="margin-top:0"><input id="q" placeholder="Horse name" style="flex:1"><button id="find">Find</button></div>
-<div class="row"><button id="browse">Browse approved</button></div>
+<div class="row"><button id="browse">Browse approved</button><label class="tog"><input type="checkbox" id="dense2"> Use 2 cm test versions (3D and Compare)</label></div>
 <p class="empty" id="fmsg" hidden></p>
 </div>
 <div id="found"></div>
@@ -227,9 +227,16 @@ button:disabled{opacity:.6}
   var APPROVED = null;
   function approvedList() { if (!APPROVED) APPROVED = call({ action: 'approved' }).then(function (j) { return j.scans; }).catch(function (e) { APPROVED = null; throw e; }); return APPROVED; }
   function cmpLabel(q) { return ((q.horse && q.horse.name) || 'Horse') + ' · ' + new Date(q.created_at).toLocaleString(); }
-  function gridOf(q) { return (q.edit && q.edit.points) || (q.shape && q.shape.points) || []; }
+  // 2 cm test versions (label kind 'test', action '2 cm grid'): used for 3D and Compare when the switch at the top is on
+  function isDense(q) { return !!(q.test && /^2 cm/.test(q.test.action || '')); }
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'dense2') return;
+    document.querySelectorAll('.tst input').forEach(function (c) { c.checked = e.target.checked; c.dispatchEvent(new Event('change')); });
+  });
+  function DENSE() { var c = document.getElementById('dense2'); return !!(c && c.checked); }
+  function gridOf(q) { if (DENSE()) return isDense(q) ? q.test.points : null; return (q.edit && q.edit.points) || (q.shape && q.shape.points) || []; }
   function spineH(g, x) {
-    var m = 4, P = g.map(function (r) { return r[m]; }).filter(function (q) { return q[3] !== 0; }); if (!P.length) return 0;
+    var m = Math.floor(g[0].length / 2), P = g.map(function (r) { return r[m]; }).filter(function (q) { return q[3] !== 0; }); if (!P.length) return 0;
     if (x <= P[0][0]) return P[0][1];
     for (var k = 0; k < P.length - 1; k++) if (x <= P[k + 1][0]) { var t = (x - P[k][0]) / (P[k + 1][0] - P[k][0]); return P[k][1] + (P[k + 1][1] - P[k][1]) * t; }
     return P[P.length - 1][1];
@@ -237,6 +244,7 @@ button:disabled{opacity:.6}
   // Overlay scan B on scan A, moved so both anatomical marks sit on exactly the same spot
   function drawCompare(a, b, box) {
     var A = gridOf(a), B = gridOf(b);
+    if (!A || !B) { box.innerHTML = '<p class="legend">Both scans need a 2 cm test version to compare with the switch on.</p>'; return; }
     if (!a.anchor || !b.anchor) { box.innerHTML = '<p class="legend">Both scans need a mark to line them up.</p>'; return; }
     var dz = spineH(A, a.anchor.x) - spineH(B, b.anchor.x), res = TSNCompare(A, B, b.anchor.x - a.anchor.x, dz);
     if (!res) { box.innerHTML = '<p class="legend">These two scans overlap by less than 30 cm once lined up, so they can’t be compared.</p>'; return; }
@@ -357,9 +365,11 @@ button:disabled{opacity:.6}
       cdl.innerHTML = ''; cmpMap = {};
       if (!p.anchor) return;
       var A = gridOf(p), rows = [];
+      if (!A) return;
       L.forEach(function (q) {
         if (q.id === p.id || !q.anchor) return;
-        var B = gridOf(q), dz = spineH(A, p.anchor.x) - spineH(B, q.anchor.x), r = TSNCompare(A, B, q.anchor.x - p.anchor.x, dz);
+        var B = gridOf(q); if (!B) return;
+        var dz = spineH(A, p.anchor.x) - spineH(B, q.anchor.x), r = TSNCompare(A, B, q.anchor.x - p.anchor.x, dz);
         rows.push({ q: q, score: r ? r.score : -1 });
       });
       rows.sort(function (x, y) { return y.score - x.score; });

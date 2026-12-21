@@ -310,6 +310,8 @@ button:disabled{opacity:.6}
         var ov = p.overlay || [], mid = ov[0] ? Math.floor(ov[0].length / 2) : 0;
         // start from the saved line, else from the app's own spine (middle point of the first and last cut), else the middle of the photo
         spEdit = p.spine ? [p.spine[0].slice(), p.spine[1].slice()] : ov.length > 1 ? [ov[0][mid].slice(0, 2), ov[ov.length - 1][mid].slice(0, 2)] : [[0.5, 0.2], [0.5, 0.8]];
+        // keep both points inside the photo, so they can always be grabbed
+        spEdit = spEdit.map(function (q) { return [Math.min(0.97, Math.max(0.03, q[0])), Math.min(0.97, Math.max(0.03, q[1]))]; });
         ui(true); paintPhoto();
       };
       cx.onclick = function () { spEdit = null; ui(false); paintPhoto(); };

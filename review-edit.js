@@ -13,9 +13,9 @@
     var wrap = document.createElement('div'); wrap.className = 'ed-wrap';
     wrap.innerHTML =
       '<div class="ed">' +
-      '<div class="ed-top"><b>' + (T18 ? 'Mark T18' : 'Edit points') + '</b><span class="ed-help">' + (T18 ? 'Drag to rotate. The spine is the thick white line.' : 'Click a point to select it. Shift-click to add or remove. Shift-drag on empty space to box-select. Drag elsewhere to rotate. Drag a gizmo arrow to move the selected points.') + '</span><button class="ed-x" title="Close">×</button></div>' +
+      '<div class="ed-top"><b>' + (T18 ? 'Mark T13–15' : 'Edit points') + '</b><span class="ed-help">' + (T18 ? 'Drag to rotate. The spine is the thick white line.' : 'Click a point to select it. Shift-click to add or remove. Shift-drag on empty space to box-select. Drag elsewhere to rotate. Drag a gizmo arrow to move the selected points.') + '</span><button class="ed-x" title="Close">×</button></div>' +
       '<canvas class="ed-cv"></canvas>' +
-      (T18 ? '<div class="ed-save"><span class="ed-help" style="color:#fff">Click on the spine line where T18 is. The orange line shows your mark.</span><button class="ed-t18">Save T18 mark</button></div>' : '') +
+      (T18 ? '<div class="ed-save"><span class="ed-help" style="color:#fff">Click on the spine line where T13–15 is. The orange line shows your mark.</span><button class="ed-t18">Save T13–15 mark</button></div>' : '') +
       '<div class="ed-bar"' + (T18 ? ' hidden' : '') + '>' +
       '<button data-a="mirror">Mirror</button><button data-a="fill">Fill from neighbours</button><button data-a="smooth">Smooth</button><button data-a="remove">Remove</button>' +
       '<span class="ed-sp"></span><button data-a="all">Select all</button><button data-a="none">Select none</button><button data-a="undo">Undo</button><button data-a="reset">Reset</button>' +
@@ -90,7 +90,7 @@
       });
       if (anchorX != null) {
         var a0 = spineAt(anchorX); if (a0) { var L = [anchorX, a0, -18], R = [anchorX, a0, 18], pl = proj(L), pr = proj(R), pm = proj([anchorX, a0 + 2, 0]);
-          line(pl, pr, '#fa953d', 3); ctx.fillStyle = '#fa953d'; ctx.font = 'bold 14px -apple-system,Arial'; ctx.fillText('T18', pm[0] + 6, pm[1] - 6); }
+          line(pl, pr, '#fa953d', 3); ctx.fillStyle = '#fa953d'; ctx.font = 'bold 14px -apple-system,Arial'; ctx.fillText('T13–15', pm[0] + 6, pm[1] - 6); }
       }
       if (box) { ctx.strokeStyle = '#fff'; ctx.setLineDash([4, 4]); ctx.strokeRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); ctx.setLineDash([]); }
     }

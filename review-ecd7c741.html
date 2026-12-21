@@ -221,7 +221,7 @@ button:disabled{opacity:.6}
     return 'var AX=' + Number(p.anchor.x) + ',AM=Math.floor(NV/2),AP=ctrl.map(function(r){return r[AM];}).filter(okp),AH=null;' +
       'if(AP.length){AH=AP[0][1];for(var ak=0;ak<AP.length-1;ak++){if(AX<=AP[ak+1][0]){var at=Math.max(0,(AX-AP[ak][0])/(AP[ak+1][0]-AP[ak][0]));AH=AP[ak][1]+(AP[ak+1][1]-AP[ak][1])*at;break;}AH=AP[ak+1][1];}' +
       'var aq=project([AX,AH,0]);ctx.beginPath();ctx.arc(aq[0],aq[1],7,0,6.2832);ctx.fillStyle="#e5322d";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();' +
-      'ctx.font="bold 12px -apple-system,Arial";ctx.fillStyle="#fff";ctx.fillText("T18",aq[0]+10,aq[1]-8);}';
+      'ctx.font="bold 12px -apple-system,Arial";ctx.fillStyle="#fff";ctx.fillText("T13–15",aq[0]+10,aq[1]-8);}';
   }
   // All approved scans, fetched once, for "Compare to"
   var APPROVED = null;
@@ -263,7 +263,7 @@ button:disabled{opacity:.6}
       (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + '</b></div>' : '') +
       (p.photo_url ? '<div class="photo"><canvas></canvas></div>' : '') +
       '<div class="back"></div>' +
-      '<div class="row">' + '<button class="small t18">' + (p.anchor ? 'Move T18' : 'Mark T18') + '</button>' + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
+      '<div class="row">' + '<button class="small t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button>' + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
       (!(found && p.approved) ? '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip">' + esc(t) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
       (p.photo_url && p.overlay ? '<label class="tog ph"><input type="checkbox"> Photo on 3D</label>' : '') +
@@ -282,7 +282,7 @@ button:disabled{opacity:.6}
         ov.forEach(function (cut, i) { cut.forEach(function (q, j) { var unseen = sp[i] && sp[i][j] && sp[i][j][3] === 0;
           g.beginPath(); g.arc(q[0] * w, q[1] * h, unseen ? 6 : 4, 0, 6.2832); g.fillStyle = unseen ? '#e5322d' : '#7acec4'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); }); });
         if (p.anchor && p.anchor.u >= 0) { var ax = p.anchor.u * w, ay = p.anchor.v * h; g.beginPath(); g.arc(ax, ay, 11, 0, 6.2832); g.lineWidth = 4; g.strokeStyle = '#fa953d'; g.stroke();
-          g.font = 'bold 22px -apple-system,Arial'; g.fillStyle = '#fa953d'; g.fillText('T18', ax + 15, ay + 7); }
+          g.font = 'bold 22px -apple-system,Arial'; g.fillStyle = '#fa953d'; g.fillText('T13–15', ax + 15, ay + 7); }
       };
       im.src = p.photo_url;
     }
@@ -291,7 +291,7 @@ button:disabled{opacity:.6}
       var g = (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       TSNEdit({ mode: 't18', grid: g, anchorX: p.anchor ? p.anchor.x : null, onSave: function (x) {
         var a = { u: -1, v: -1, i: Math.round(x / 5), j: 4, x: x };
-        return call({ action: 'label', id: p.id, kind: 'anchor', anchor: a }).then(function () { p.anchor = a; el.querySelector('.t18').textContent = 'Move T18'; draw(); });
+        return call({ action: 'label', id: p.id, kind: 'anchor', anchor: a }).then(function () { p.anchor = a; el.querySelector('.t18').textContent = 'Move T13–15'; draw(); });
       } });
     };
     el.querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { c.classList.toggle('on'); }; });

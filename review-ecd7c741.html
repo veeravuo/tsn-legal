@@ -130,6 +130,8 @@ button:disabled{opacity:.6}
 <script src="viewer3d.js"></script>
 <script src="review-edit.js"></script>
 <script src="review-compare.js"></script>
+<script src="raw-cloud.js"></script>
+<script src="review-raw.js"></script>
 <script>
 (function () {
   var URL_ = 'https://wbhfqqcefnztfmyjuyfz.supabase.co', KEY = 'sb_publishable_EB4ea8seFeKOtRejMNKPww_I41PngZa';
@@ -308,6 +310,7 @@ button:disabled{opacity:.6}
       (p.photo_url ? '<div class="photo"><canvas></canvas></div>' +
         '<div class="row"><button class="small spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button><button class="small spn-ok" hidden>Save spine</button><button class="small spn-x" hidden>Cancel</button><span class="meta spn-help" hidden>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span></div>' : '') +
       '<div class="back"></div>' +
+      '<div class="row"><button class="small rawb">Show raw</button><span class="meta rawinfo"></span></div><div class="back rawbox" hidden></div>' +
       (p.test ? '<label class="tog tst"><input type="checkbox"> ' + (p.dense_tag ? '2.5 cm grid' : 'Show test: ' + esc(p.test.action)) + '</label>' : '') +
       (p.dense_tag ? '<label class="tog d90"><input type="checkbox"> 90 points from 2.5 cm grid</label>' +
         '<div class="row"><button class="small usd">' + (p.uses_dense ? 'Stop using new grid' : 'Use new grid') + '</button><span class="meta usdinfo">' + (p.uses_dense ? 'Uses the new grid (' + esc(p.dense_tag) + ')' : '') + '</span></div>' : '') +
@@ -318,6 +321,27 @@ button:disabled{opacity:.6}
       (p.photo_url && p.overlay ? '<label class="tog ph"><input type="checkbox" checked> Photo on 3D</label>' : '') +
       (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>' +
       '<div class="cmp"><input placeholder="Compare to… (type a horse name)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
+    // Show raw: the whole point cloud of the scan before cutting, made in the browser from the raw scan file
+    (function () {
+      var b = el.querySelector('.rawb'), box = el.querySelector('.rawbox'), info = el.querySelector('.rawinfo'), cloud = null;
+      b.onclick = function () {
+        if (!box.hidden) { box.hidden = true; b.textContent = 'Show raw'; return; }
+        if (cloud) { box.hidden = false; b.textContent = 'Hide raw'; TSN_drawRaw(box, cloud); return; }
+        b.disabled = true; info.textContent = 'Loading the raw scan…';
+        call({ action: 'raw_url', id: p.id }).then(function (j) {
+          if (!j.url) throw 'none';
+          return fetch(j.url).then(function (r) { if (!r.ok) throw 'none'; return r.arrayBuffer(); });
+        }).then(function (buf) {
+          info.textContent = 'Building the point cloud…';
+          return TSN_RAW(buf, p.dense_mode === 'depth');
+        }).then(function (c) {
+          cloud = c; box.hidden = false; b.textContent = 'Hide raw';
+          info.textContent = (p.dense_mode === 'depth' ? 'Depth only' : 'Levelled with the motion sensor') + ', the same way the phone processed it. Nothing cut, nothing smoothed.';
+          TSN_drawRaw(box, cloud);
+        }).catch(function (e) { info.textContent = e === 'none' ? 'No raw scan file for this scan.' : 'Couldn\u2019t build the point cloud.'; })
+          .then(function () { b.disabled = false; });
+      };
+    })();
     var back = el.querySelector('.back'), tog = el.querySelector('.tog:not(.tst):not(.ph):not(.tx):not(.d90) input'), ph = el.querySelector('.ph input');
     var phImg = null, spEdit = null;
     function drawPhoto() {

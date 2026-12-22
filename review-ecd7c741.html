@@ -310,7 +310,7 @@ button:disabled{opacity:.6}
         '<div class="row"><button class="small usd">' + (p.uses_dense ? 'Stop using new grid' : 'Use new grid') + '</button><span class="meta usdinfo">' + (p.uses_dense ? 'Uses the new grid (' + esc(p.dense_tag) + ')' : '') + '</span></div>' : '') +
       (p.extra || []).map(function (x, i) { return '<label class="tog tx"><input type="checkbox" data-i="' + i + '"> ' + esc(x.action) + '</label>'; }).join('') +
       '<div class="row">' + '<button class="small t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button>' + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
-      (!(found && p.approved) ? '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip">' + esc(t) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip' + ((p.tags || []).indexOf(t) >= 0 ? ' on' : '') + '">' + esc(t) + '</button>'; }).join('') + '<span class="meta tagsave"></span></div>' +
       '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
       (p.photo_url && p.overlay ? '<label class="tog ph"><input type="checkbox" checked> Photo on 3D</label>' : '') +
       (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>' +
@@ -385,7 +385,14 @@ button:disabled{opacity:.6}
         return call({ action: 'label', id: p.id, kind: 'anchor', anchor: a }).then(function () { p.anchor = a; el.querySelector('.t18').textContent = 'Move T13–15'; draw(); });
       } });
     };
-    el.querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { c.classList.toggle('on'); }; });
+    // a tag saves as soon as it is clicked (approve / reject also saves the tags that are on)
+    el.querySelectorAll('.chip').forEach(function (c) { c.onclick = function () {
+      c.classList.toggle('on');
+      var info = el.querySelector('.tagsave'), tags = [].map.call(el.querySelectorAll('.chip.on'), function (x) { return x.textContent; });
+      info.textContent = 'Saving…';
+      call({ action: 'tags', id: p.id, tags: tags }).then(function () { p.tags = tags; info.textContent = 'Tags saved'; })
+        .catch(function () { c.classList.toggle('on'); info.textContent = 'Not saved, try again'; });
+    }; });
     el.querySelector('.edit').onclick = function () {
       TSNEdit({ grid: (p.edit && p.edit.points) || (p.shape && p.shape.points) || [], base: (p.shape && p.shape.points) || [], names: ACTIONS,
         onSave: function (pts, edited, name) {

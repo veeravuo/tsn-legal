@@ -249,7 +249,8 @@ button:disabled{opacity:.6}
     document.querySelectorAll('.tst input').forEach(function (c) { c.checked = e.target.checked; c.dispatchEvent(new Event('change')); });
   });
   function DENSE() { var c = document.getElementById('dense2'); return !!(c && c.checked); }
-  function gridOf(q) { if (DENSE()) return isDense(q) ? q.test.points : null; return (q.edit && q.edit.points) || (q.shape && q.shape.points) || []; }
+  // Lines are always drawn from the 2.5 cm grid when the shown shape comes from it; the 90 points only say where the cuts are and what is compared (sparse() below)
+  function gridOf(q) { if (DENSE()) return isDense(q) ? q.test.points : null; if (q.uses_dense && isDense(q)) return q.test.points; return (q.edit && q.edit.points) || (q.shape && q.shape.points) || []; }
   function spineH(g, x) {
     var m = Math.floor(g[0].length / 2), P = g.map(function (r) { return r[m]; }).filter(function (q) { return q[3] !== 0; }); if (!P.length) return 0;
     if (x <= P[0][0]) return P[0][1];
@@ -402,7 +403,9 @@ button:disabled{opacity:.6}
       var tst = el.querySelector('.tst input');
       var tx = el.querySelector('.tx input:checked');
       var d90 = el.querySelector('.d90 input');
-      var pts = (tx && p.extra[+tx.dataset.i].points) || (d90 && d90.checked && sparse(p.test.points)) || (tst && tst.checked && p.test.points) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
+      // "90 points from 2.5 cm grid" and a scan that uses the new grid: same 90 points, but the lines come from the 2.5 cm grid (cut lines sit on every other cut = the 90-point cuts)
+      var fromDense = (d90 && d90.checked) || (!(tst && tst.checked) && p.uses_dense && isDense(p));
+      var pts = (tx && p.extra[+tx.dataset.i].points) || (fromDense && p.test.points) || (tst && tst.checked && p.test.points) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
       // the photo is pinned to the 90 points; on a 2.5 cm grid (19 x 17) its position is filled in between them
       var uv = p.overlay;

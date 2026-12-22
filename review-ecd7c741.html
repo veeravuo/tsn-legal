@@ -300,7 +300,7 @@ button:disabled{opacity:.6}
     el.innerHTML = '<h3>' + esc(h.name || 'Horse') + '</h3>' +
       '<div class="meta">' + esc(bits || 'No details') + '</div>' +
       '<div class="meta">Saddles: ' + esc(p.saddles.length ? p.saddles.join('; ') : 'none yet') + '</div>' +
-      '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + (p.shape && typeof p.shape.tilted === 'number' ? ' · tilted ' + Math.round(p.shape.tilted * 100) + '% of the scan' : '') + '</div>' + '<div class="meta">Dense grid: ' + esc(p.dense_tag || 'none yet') + '</div>' + badge +
+      '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + (p.shape && typeof p.shape.tilted === 'number' ? ' · tilted ' + Math.round(p.shape.tilted * 100) + '% of the scan' : '') + '</div>' + '<div class="meta">Dense grid: ' + esc(p.dense_tag || 'none yet') + (p.dense_offset ? ' · blanket ' + (p.dense_offset > 0 ? p.dense_offset / 10 + ' cm toward the tail' : -p.dense_offset / 10 + ' cm toward the withers') : '') + (p.dense_mode === 'depth' ? ' · depth only' : '') + '</div>' + badge +
       (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + '</b></div>' : '') +
       (p.photo_url ? '<div class="photo"><canvas></canvas></div>' +
         '<div class="row"><button class="small spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button><button class="small spn-ok" hidden>Save spine</button><button class="small spn-x" hidden>Cancel</button><span class="meta spn-help" hidden>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span></div>' : '') +
@@ -432,7 +432,8 @@ button:disabled{opacity:.6}
       // the photo is pinned to the 90 points; on a 2.5 cm grid (19 x 17) its position is filled in between them
       var uv = p.overlay;
       // a test build that sits further along (offset_mm from the usual window) takes the photo positions from there, extended past the end cuts
-      var off = (tx && p.extra[+tx.dataset.i].offset_mm) || 0;
+      // the scan's own 2.5 cm grid (v2) may sit away from the usual window: shift the photo positions with it
+      var off = (tx && p.extra[+tx.dataset.i].offset_mm) || (!tx && !blk && (fromDense || (tst && tst.checked)) && p.dense_offset) || 0;
       // a test build with its own photo positions (projected through the camera from the raw scan) uses those as they are
       var own = (tx && p.extra[+tx.dataset.i].overlay) || (!tx && blk && blk.overlay);
       if (own && own.length === pts.length) uv = own;
@@ -454,7 +455,7 @@ button:disabled{opacity:.6}
       bt.onclick = function () {
         bt.disabled = true;
         call({ action: p.uses_dense ? 'unuse_dense' : 'use_dense', id: p.id }).then(function (j) {
-          p.uses_dense = !p.uses_dense; p.edit = j.edit || null; if (j.anchor !== undefined) p.anchor = j.anchor;
+          p.uses_dense = !p.uses_dense; p.edit = j.edit || null; if (j.anchor) p.anchor = j.anchor;
           bt.textContent = p.uses_dense ? 'Stop using new grid' : 'Use new grid';
           el.querySelector('.usdinfo').textContent = p.uses_dense ? 'Uses the new grid (' + p.dense_tag + ')' : '';
           el.querySelector('.edinfo').textContent = p.edit ? 'Edited: ' + p.edit.action : '';

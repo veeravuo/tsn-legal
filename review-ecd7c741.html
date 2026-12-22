@@ -242,6 +242,21 @@ button:disabled{opacity:.6}
       .split('var sel=Math.max(0,Math.min(NU-1,startCut));').join('var sel=Math.max(0,Math.min(NU-1,startCut*CS));');
   }
   // Comparison always uses the old points (every 5 cm along, 4 cm across); on a nested dense grid that is every other cut and point
+  // "90 points from 2.5 cm grid": heights from the 2.5 cm grid, but which squares show follows the 90 points (a 5 x 4 cm square shows only when
+  // its four 90-point corners were seen), so tiny 2.5 cm holes don't make the view noisy. A point inside a shown square that the 2.5 cm grid
+  // didn't see takes its height from the square's corners.
+  function cullLike90(g) {
+    if (!g || g.length !== 19) return g;
+    var S = sparse(g), on = function (i, j) { return S[i] && S[i][j] && S[i][j][3] !== 0; };
+    return g.map(function (r, k) { return r.map(function (q, j) {
+      var i0 = Math.floor(k / 2), i1 = Math.ceil(k / 2), j0 = Math.floor(j / 2), j1 = Math.ceil(j / 2);
+      var seen = on(i0, j0) && on(i0, j1) && on(i1, j0) && on(i1, j1);
+      if (!seen) return [q[0], q[1], q[2], 0];
+      if (q[3] !== 0) return [q[0], q[1], q[2], 1];
+      var fa = k / 2 - i0, fb = j / 2 - j0, h = (1 - fa) * ((1 - fb) * S[i0][j0][1] + fb * S[i0][j1][1]) + fa * ((1 - fb) * S[i1][j0][1] + fb * S[i1][j1][1]);
+      return [q[0], h, q[2], 1];
+    }); });
+  }
   function sparse(g) { if (!g || g.length !== 19) return g; return g.filter(function (r, k) { return k % 2 === 0; }).map(function (r) { return r.filter(function (q, j) { return j % 2 === 0; }); }); }
   function isDense(q) { return !!(q.test && /cm grid/.test(q.test.action || '')); }
   document.addEventListener('change', function (e) {
@@ -412,6 +427,7 @@ button:disabled{opacity:.6}
       var blk = blanketOf(p);
       var dg = blk ? blk.points : (p.test && p.test.points);
       var pts = (tx && p.extra[+tx.dataset.i].points) || (blk && blk.points) || (fromDense && dg) || (tst && tst.checked && dg) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
+      if (d90 && d90.checked && !tx) pts = cullLike90(pts);
       if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
       // the photo is pinned to the 90 points; on a 2.5 cm grid (19 x 17) its position is filled in between them
       var uv = p.overlay;

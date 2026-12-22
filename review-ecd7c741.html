@@ -250,7 +250,7 @@ button:disabled{opacity:.6}
   });
   function DENSE() { var c = document.getElementById('dense2'); return !!(c && c.checked); }
   // Lines are always drawn from the 2.5 cm grid when the shown shape comes from it; the 90 points only say where the cuts are and what is compared (sparse() below)
-  function gridOf(q) { if (DENSE()) return isDense(q) ? q.test.points : null; if (q.uses_dense && isDense(q)) return q.test.points; return (q.edit && q.edit.points) || (q.shape && q.shape.points) || []; }
+  function gridOf(q) { if (DENSE()) return isDense(q) ? q.test.points : null; if (q.uses_dense && q.edit && /blanket/.test(q.edit.action || '')) { var bk = (q.extra || []).filter(function (x) { return /blanket/i.test(x.action); })[0]; if (bk) return bk.points; } if (q.uses_dense && isDense(q)) return q.test.points; return (q.edit && q.edit.points) || (q.shape && q.shape.points) || []; }
   function spineH(g, x) {
     var m = Math.floor(g[0].length / 2), P = g.map(function (r) { return r[m]; }).filter(function (q) { return q[3] !== 0; }); if (!P.length) return 0;
     if (x <= P[0][0]) return P[0][1];
@@ -405,14 +405,16 @@ button:disabled{opacity:.6}
       var d90 = el.querySelector('.d90 input');
       // "90 points from 2.5 cm grid" and a scan that uses the new grid: same 90 points, but the lines come from the 2.5 cm grid (cut lines sit on every other cut = the 90-point cuts)
       var fromDense = (d90 && d90.checked) || (!(tst && tst.checked) && p.uses_dense && isDense(p));
-      var pts = (tx && p.extra[+tx.dataset.i].points) || (fromDense && p.test.points) || (tst && tst.checked && p.test.points) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
+      // switched to the best-covered blanket: lines from the blanket's own 2.5 cm grid (and its photo positions)
+      var blk = !(tst && tst.checked) && !(d90 && d90.checked) && p.uses_dense && p.edit && /blanket/.test(p.edit.action || '') ? (p.extra || []).filter(function (x) { return /blanket/i.test(x.action); })[0] : null;
+      var pts = (tx && p.extra[+tx.dataset.i].points) || (blk && blk.points) || (fromDense && p.test.points) || (tst && tst.checked && p.test.points) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
       // the photo is pinned to the 90 points; on a 2.5 cm grid (19 x 17) its position is filled in between them
       var uv = p.overlay;
       // a test build that sits further along (offset_mm from the usual window) takes the photo positions from there, extended past the end cuts
       var off = (tx && p.extra[+tx.dataset.i].offset_mm) || 0;
       // a test build with its own photo positions (projected through the camera from the raw scan) uses those as they are
-      var own = tx && p.extra[+tx.dataset.i].overlay;
+      var own = (tx && p.extra[+tx.dataset.i].overlay) || (!tx && blk && blk.overlay);
       if (own && own.length === pts.length) uv = own;
       else if (uv && pts.length === 19 && uv.length === 10) uv = Array.from({ length: 19 }, function (_, i) { return Array.from({ length: 17 }, function (_, j) {
         var a = i / 2 + off / 50, b = j / 2, i0 = Math.max(0, Math.min(8, Math.floor(a))), j0 = Math.floor(b), i1 = i0 + 1, j1 = Math.min(j0 + 1, 8), fa = a - i0, fb = b - j0;
@@ -432,7 +434,7 @@ button:disabled{opacity:.6}
       bt.onclick = function () {
         bt.disabled = true;
         call({ action: p.uses_dense ? 'unuse_dense' : 'use_dense', id: p.id }).then(function (j) {
-          p.uses_dense = !p.uses_dense; p.edit = j.edit || null;
+          p.uses_dense = !p.uses_dense; p.edit = j.edit || null; if (j.anchor !== undefined) p.anchor = j.anchor;
           bt.textContent = p.uses_dense ? 'Stop using new grid' : 'Use new grid';
           el.querySelector('.usdinfo').textContent = p.uses_dense ? 'Uses the new grid (' + p.dense_tag + ')' : '';
           el.querySelector('.edinfo').textContent = p.edit ? 'Edited: ' + p.edit.action : '';

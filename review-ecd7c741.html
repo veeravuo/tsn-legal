@@ -100,7 +100,7 @@ button:disabled{opacity:.6}
 <h2>Find a horse</h2>
 <div class="box">
 <div class="row" style="margin-top:0"><input id="q" placeholder="Horse name" style="flex:1"><button id="find">Find</button></div>
-<div class="row"><button id="browse">Browse approved</button><label class="tog"><input type="checkbox" id="dense2"> Use 2 cm test versions (3D and Compare)</label></div>
+<div class="row"><button id="browse">Browse approved</button><button id="browse-rej">Browse rejected</button><label class="tog"><input type="checkbox" id="dense2"> Use 2 cm test versions (3D and Compare)</label></div>
 <p class="empty" id="fmsg" hidden></p>
 </div>
 <div id="found"></div>
@@ -451,7 +451,7 @@ button:disabled{opacity:.6}
     function act(action) {
       var bs = el.querySelectorAll('.row button'); bs.forEach(function (b) { b.disabled = true; });
       call({ action: action, id: p.id, tags: [].map.call(el.querySelectorAll('.chip.on'), function (c) { return c.textContent; }) }).then(function () {
-        if (found) { (lastView === 'approved' ? browseApproved : findHorse)(); call({}).then(function (j) { data = j; render(); }).catch(function () {}); return; }
+        if (found) { (lastView === 'approved' ? browseApproved : lastView === 'rejected' ? browseRejected : findHorse)(); call({}).then(function (j) { data = j; render(); }).catch(function () {}); return; }
         data.pending = data.pending.filter(function (x) { return x.id !== p.id; });
         data.stats.waiting--; if (p.check_result === 'flag') data.stats.waiting_flagged--;
         render();
@@ -466,6 +466,7 @@ button:disabled{opacity:.6}
   }
   var lastView = 'find';
   function browseApproved() { lastView = 'approved'; showScans({ action: 'approved' }, 'No approved scans yet.', $('browse')); }
+  function browseRejected() { lastView = 'rejected'; showScans({ action: 'rejected' }, 'No rejected scans.', $('browse-rej')); }
   function findHorse() {
     var q = $('q').value.trim(); if (!q) return;
     lastView = 'find'; showScans({ action: 'find', q: q }, 'No scans found for “' + q + '”.', $('find'));
@@ -474,7 +475,7 @@ button:disabled{opacity:.6}
     $('fmsg').hidden = true; btn.disabled = true;
     call(req).then(function (j) {
       $('found').innerHTML = '';
-      if (req.action === 'approved' && j.scans.length) { $('fmsg').textContent = j.scans.length + ' approved scans, newest first.'; $('fmsg').hidden = false; }
+      if ((req.action === 'approved' || req.action === 'rejected') && j.scans.length) { $('fmsg').textContent = j.scans.length + ' ' + req.action + ' scans, newest first.'; $('fmsg').hidden = false; }
       if (!j.scans.length) { $('fmsg').textContent = emptyMsg; $('fmsg').hidden = false; }
       j.scans.forEach(function (p) { $('found').appendChild(card(p, true)); });
     }).catch(function (e) { if (e === 'signin') showSignin('Please sign in again.'); else { $('fmsg').textContent = 'Search didn’t work. Try again.'; $('fmsg').hidden = false; } })
@@ -482,6 +483,7 @@ button:disabled{opacity:.6}
   }
   $('find').onclick = findHorse;
   $('browse').onclick = browseApproved;
+  $('browse-rej').onclick = browseRejected;
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') findHorse(); });
 
   function load() {

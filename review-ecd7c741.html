@@ -177,7 +177,7 @@ button:disabled{opacity:.6}
   function stat(n, label, nw, warn) {
     return '<div class="stat' + (warn ? ' warn' : '') + '"><b>' + n + '</b><span>' + label + '</span>' + (nw ? ' <i>+' + nw + ' today</i>' : '') + '</div>';
   }
-  var data = null, ACTIONS = [], TAGS = ['Too much movement', 'Started too far forward', 'Phone tilted', 'Parts of the back not seen', 'Hand in scan', 'Mane in scan', 'Not a horse', 'Scan too close/timeout', 'Bad lighting (Strong shadows/highlights warping the result)', 'Other'];
+  var data = null, ACTIONS = [], TAGS = ['Too much movement', 'Started too far forward', 'Phone tilted', 'Parts of the back not seen', 'Hand in scan', 'Mane in scan', 'Not a horse', 'Scan too close/timeout', 'Bad lighting (Strong shadows/highlights warping the result)', 'Horse facing wrong direction', 'Other'];
   var REASONS = { app_problem: 'Problem with the app', account_data: 'My account or data', feedback: 'Feedback or an idea', fitter_business: 'Saddle fitter or business', press: 'Press', other: 'Something else' };
   function render() {
     var s = data.stats;

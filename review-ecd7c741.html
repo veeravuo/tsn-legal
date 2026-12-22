@@ -250,7 +250,9 @@ button:disabled{opacity:.6}
   });
   function DENSE() { var c = document.getElementById('dense2'); return !!(c && c.checked); }
   // Lines are always drawn from the 2.5 cm grid when the shown shape comes from it; the 90 points only say where the cuts are and what is compared (sparse() below)
-  function gridOf(q) { if (DENSE()) return isDense(q) ? q.test.points : null; if (q.uses_dense && q.edit && /blanket/.test(q.edit.action || '')) { var bk = (q.extra || []).filter(function (x) { return /blanket/i.test(x.action); })[0]; if (bk) return bk.points; } if (q.uses_dense && isDense(q)) return q.test.points; return (q.edit && q.edit.points) || (q.shape && q.shape.points) || []; }
+  // a scan switched to its best-covered blanket: that blanket is its 2.5 cm grid from then on
+  function blanketOf(q) { if (!(q.uses_dense && q.edit && /blanket/.test(q.edit.action || ''))) return null; return (q.extra || []).filter(function (x) { return /blanket/i.test(x.action); })[0] || null; }
+  function gridOf(q) { var bk = blanketOf(q); if (bk) return bk.points; if (DENSE()) return isDense(q) ? q.test.points : null; if (q.uses_dense && isDense(q)) return q.test.points; return (q.edit && q.edit.points) || (q.shape && q.shape.points) || []; }
   function spineH(g, x) {
     var m = Math.floor(g[0].length / 2), P = g.map(function (r) { return r[m]; }).filter(function (q) { return q[3] !== 0; }); if (!P.length) return 0;
     if (x <= P[0][0]) return P[0][1];
@@ -406,8 +408,10 @@ button:disabled{opacity:.6}
       // "90 points from 2.5 cm grid" and a scan that uses the new grid: same 90 points, but the lines come from the 2.5 cm grid (cut lines sit on every other cut = the 90-point cuts)
       var fromDense = (d90 && d90.checked) || (!(tst && tst.checked) && p.uses_dense && isDense(p));
       // switched to the best-covered blanket: lines from the blanket's own 2.5 cm grid (and its photo positions)
-      var blk = !(tst && tst.checked) && !(d90 && d90.checked) && p.uses_dense && p.edit && /blanket/.test(p.edit.action || '') ? (p.extra || []).filter(function (x) { return /blanket/i.test(x.action); })[0] : null;
-      var pts = (tx && p.extra[+tx.dataset.i].points) || (blk && blk.points) || (fromDense && p.test.points) || (tst && tst.checked && p.test.points) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
+      // (every view of the scan: normal, "2.5 cm grid" and "90 points from 2.5 cm grid", since its 2.5 cm grid is now the blanket's)
+      var blk = blanketOf(p);
+      var dg = blk ? blk.points : (p.test && p.test.points);
+      var pts = (tx && p.extra[+tx.dataset.i].points) || (blk && blk.points) || (fromDense && dg) || (tst && tst.checked && dg) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
       // the photo is pinned to the 90 points; on a 2.5 cm grid (19 x 17) its position is filled in between them
       var uv = p.overlay;

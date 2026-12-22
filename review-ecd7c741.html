@@ -390,7 +390,7 @@ button:disabled{opacity:.6}
       c.classList.toggle('on');
       var info = el.querySelector('.tagsave'), tags = [].map.call(el.querySelectorAll('.chip.on'), function (x) { return x.textContent; });
       info.textContent = 'Saving…';
-      call({ action: 'tags', id: p.id, tags: tags }).then(function () { p.tags = tags; info.textContent = 'Tags saved'; })
+      call({ action: 'tags', id: p.id, tags: tags }).then(function () { p.tags = tags; info.textContent = tags.indexOf('Not a horse') >= 0 ? 'Tags saved. This scan won\u2019t show here again, and is left out of the backup.' : 'Tags saved'; })
         .catch(function () { c.classList.toggle('on'); info.textContent = 'Not saved, try again'; });
     }; });
     el.querySelector('.edit').onclick = function () {

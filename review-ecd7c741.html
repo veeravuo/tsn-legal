@@ -192,7 +192,10 @@ button:disabled{opacity:.6}
       stat(s.storage_mb >= 1024 ? (s.storage_mb / 1024).toFixed(1) + ' GB' : s.storage_mb + ' MB', 'Storage of 100 GB included', 0, s.storage_mb > 80 * 1024) +
       stat(s.waitlist_eu, 'EU waitlist') +
       stat(s.waitlist_android, 'Android waitlist') +
-      stat(s.messages_new, 'New messages today');
+      stat(s.messages_new, 'New messages today') +
+      (data.dense ? stat(data.dense.current, 'Dense grids (' + data.dense.tag + ')') +
+        stat(data.dense.waiting, 'Waiting for a dense grid', 0, data.dense.waiting > 0) +
+        stat(data.dense.no_raw, 'No raw file yet') : '');
     var pass = data.pending.filter(function (p) { return p.check_result !== 'flag'; }), flag = data.pending.filter(function (p) { return p.check_result === 'flag'; });
     $('list-pass').innerHTML = pass.length ? '' : '<p class="empty">Nothing here.</p>';
     $('list-flag').innerHTML = flag.length ? '' : '<p class="empty">Nothing here.</p>';
@@ -279,7 +282,7 @@ button:disabled{opacity:.6}
     el.innerHTML = '<h3>' + esc(h.name || 'Horse') + '</h3>' +
       '<div class="meta">' + esc(bits || 'No details') + '</div>' +
       '<div class="meta">Saddles: ' + esc(p.saddles.length ? p.saddles.join('; ') : 'none yet') + '</div>' +
-      '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + (p.shape && typeof p.shape.tilted === 'number' ? ' · tilted ' + Math.round(p.shape.tilted * 100) + '% of the scan' : '') + '</div>' + badge +
+      '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + (p.shape && typeof p.shape.tilted === 'number' ? ' · tilted ' + Math.round(p.shape.tilted * 100) + '% of the scan' : '') + '</div>' + '<div class="meta">Dense grid: ' + esc(p.dense_tag || 'none yet') + '</div>' + badge +
       (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + '</b></div>' : '') +
       (p.photo_url ? '<div class="photo"><canvas></canvas></div>' +
         '<div class="row"><button class="small spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button><button class="small spn-ok" hidden>Save spine</button><button class="small spn-x" hidden>Cancel</button><span class="meta spn-help" hidden>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span></div>' : '') +

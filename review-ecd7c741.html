@@ -105,6 +105,8 @@ button:disabled{opacity:.6}
 </div>
 <div id="found"></div>
 
+<!-- hidden while a browse list or a search is shown; reload the page to see everything again -->
+<div id="rest">
 <h2 id="h-pass">Suggested: approve</h2>
 <p>The automatic check found nothing wrong with these. Approve them, or reject any that look wrong.</p>
 <div id="list-pass"></div>
@@ -121,6 +123,7 @@ button:disabled{opacity:.6}
 
 <h2>Contact messages, last 14 days</h2>
 <div class="box" id="msgs"></div>
+</div>
 <p class="err" id="aerr" hidden></p>
 </section>
 </main>
@@ -501,7 +504,7 @@ button:disabled{opacity:.6}
   function showScans(req, emptyMsg, btn) {
     $('fmsg').hidden = true; btn.disabled = true;
     call(req).then(function (j) {
-      $('found').innerHTML = '';
+      $('found').innerHTML = ''; $('rest').hidden = true;
       var LBL = { approved: 'approved scans', rejected: 'rejected scans', pending_saddle: 'unapproved scans of horses with a saddle', approved_saddle: 'approved scans of horses with a saddle', rejected_saddle: 'rejected scans of horses with a saddle' };
       if (LBL[req.action] && j.scans.length) { $('fmsg').textContent = j.scans.length + ' ' + LBL[req.action] + ', newest first.'; $('fmsg').hidden = false; }
       if (!j.scans.length) { $('fmsg').textContent = emptyMsg; $('fmsg').hidden = false; }

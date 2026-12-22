@@ -285,13 +285,14 @@ button:disabled{opacity:.6}
         '<div class="row"><button class="small spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button><button class="small spn-ok" hidden>Save spine</button><button class="small spn-x" hidden>Cancel</button><span class="meta spn-help" hidden>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span></div>' : '') +
       '<div class="back"></div>' +
       (p.test ? '<label class="tog tst"><input type="checkbox"> Show test: ' + esc(p.test.action) + '</label>' : '') +
+      (p.extra || []).map(function (x, i) { return '<label class="tog tx"><input type="checkbox" data-i="' + i + '"> ' + esc(x.action) + '</label>'; }).join('') +
       '<div class="row">' + '<button class="small t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button>' + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
       (!(found && p.approved) ? '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip">' + esc(t) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
       (p.photo_url && p.overlay ? '<label class="tog ph"><input type="checkbox"> Photo on 3D</label>' : '') +
       (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>' +
       '<div class="cmp"><input placeholder="Compare to… (type a horse name)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
-    var back = el.querySelector('.back'), tog = el.querySelector('.tog:not(.tst):not(.ph) input'), ph = el.querySelector('.ph input');
+    var back = el.querySelector('.back'), tog = el.querySelector('.tog:not(.tst):not(.ph):not(.tx) input'), ph = el.querySelector('.ph input');
     var phImg = null, spEdit = null;
     function drawPhoto() {
       var c = el.querySelector('.photo canvas'); if (!c) return;
@@ -394,13 +395,16 @@ button:disabled{opacity:.6}
     ci.addEventListener('change', function () { var q = cmpMap[ci.value]; if (q) drawCompare(p, q, el.querySelector('.cmpview')); });
     function draw() {
       var tst = el.querySelector('.tst input');
-      var pts = (tst && tst.checked && p.test.points) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
+      var tx = el.querySelector('.tx input:checked');
+      var pts = (tx && p.extra[+tx.dataset.i].points) || (tst && tst.checked && p.test.points) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
       var html = VTPL().split('__CTRL__').join(JSON.stringify(pts)).split('__OV__').join('null').split('__CUT__').join('1')
         .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + anchorJs(p) + '\n}\nfunction distSeg(').split('__PHOTO__').join(ph && ph.checked ? JSON.stringify(p.photo_url) : 'null').split('__UV__').join(ph && ph.checked ? JSON.stringify(p.overlay) : 'null');
       var f = document.createElement('iframe'); f.title = 'Back shape'; f.setAttribute('srcdoc', html); back.innerHTML = ''; back.appendChild(f);
     }
     tog.onchange = draw; if (ph) ph.onchange = draw; if (el.querySelector('.tst input')) el.querySelector('.tst input').onchange = draw;
+    // trimmed versions: one at a time
+    el.querySelectorAll('.tx input').forEach(function (c) { c.onchange = function () { if (c.checked) el.querySelectorAll('.tx input').forEach(function (o) { if (o !== c) o.checked = false; }); draw(); }; });
     if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); drawPhoto(); draw(); } }, { rootMargin: '300px' }); io.observe(back); } else { drawPhoto(); draw(); }
     function act(action) {
       var bs = el.querySelectorAll('.row button'); bs.forEach(function (b) { b.disabled = true; });

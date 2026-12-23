@@ -297,7 +297,7 @@ button:disabled{opacity:.6}
     var f = document.createElement('iframe'); f.title = 'Comparison'; f.setAttribute('srcdoc', html); box.querySelector('.back').appendChild(f);
   }
   function card(p, found) {
-    var h = p.horse || {}, el = document.createElement('div'); el.className = 'card';
+    var h = p.horse || {}, el = document.createElement('div'); el.className = 'card hcard';
     var bits = [h.breed, h.height_cm ? h.height_cm + ' cm' : '', h.year_of_birth ? 'born ' + h.year_of_birth : ''].filter(Boolean).join(' · ');
     var badge = p.check_result === 'flag'
       ? '<span class="badge flag">Flagged: ' + esc((p.check_reasons || []).join(', ')) + '</span>'
@@ -543,6 +543,16 @@ button:disabled{opacity:.6}
   $('browse-as').onclick = browseAS;
   $('browse-rs').onclick = browseRS;
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') findHorse(); });
+  // Arrow down: jump to the next horse card (not while typing)
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    var cards = document.querySelectorAll('.hcard');
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i]; if (!c.offsetParent) continue;
+      if (c.getBoundingClientRect().top > 5) { e.preventDefault(); c.scrollIntoView({ block: 'start' }); return; }
+    }
+  });
 
   function load() {
     $('signin').hidden = true;

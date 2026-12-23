@@ -240,12 +240,12 @@ button:disabled{opacity:.6}
   // and spine dots are drawn only on the old cuts (every other one)
   function VTPL() {
     return window.TSN_VIEWER_TEMPLATE
-      .split('var NU=ctrl.length, NV=ctrl[0].length;').join('var NU=ctrl.length, NV=ctrl[0].length, CS=NU>30?5:((NU>10&&(NU-1)%9===0)?(NU-1)/9:1);')
-      // look surfaces (1 cm squares, many rows): drawn as they are (no extra smoothing between points), a cut line every 5 rows (= the comparison cuts),
+      .split('var NU=ctrl.length, NV=ctrl[0].length;').join('var NU=ctrl.length, NV=ctrl[0].length, CS=NU>30?Math.max(1,Math.round(5/Math.abs(ctrl[1][0][0]-ctrl[0][0][0]))):((NU>10&&(NU-1)%9===0)?(NU-1)/9:1);')
+      // look surfaces (1.25 cm squares, many rows): a little smoothing between points, a cut line every 5 cm (= the comparison cuts),
       // and when the points carry a confidence (4th number between 0 and 1) each square fades by it
-      .split('var SU=5,SV=3;').join('var SU=NU>30?1:5,SV=NV>30?1:3;')
-      .split('var fine=fineOf(ctrl);').join('var fine=fineOf(ctrl);var CONF=SU===1&&ctrl.some(function(r){return r.some(function(q){return q[3]>0&&q[3]<1;});})?ctrl.map(function(r){return r.map(function(q){return q[3];});}):null;')
-      .split('var Q=quads[n],q=Q.q,lum=normalView(Q.i,Q.j),').join('var Q=quads[n],q=Q.q;if(CONF)fill=Math.min(CONF[Q.i][Q.j],CONF[Q.i+1][Q.j],CONF[Q.i][Q.j+1],CONF[Q.i+1][Q.j+1]);var lum=normalView(Q.i,Q.j),')
+      .split('var SU=5,SV=3;').join('var SU=NU>30?2:5,SV=NV>30?2:3;')
+      .split('var fine=fineOf(ctrl);').join('var fine=fineOf(ctrl);var CONF=NU>30&&ctrl.some(function(r){return r.some(function(q){return q[3]>0&&q[3]<1;});})?ctrl.map(function(r){return r.map(function(q){return q[3];});}):null;')
+      .split('var Q=quads[n],q=Q.q,lum=normalView(Q.i,Q.j),').join('var Q=quads[n],q=Q.q;if(CONF){var ci=Math.floor(Q.i/SU),cj=Math.floor(Q.j/SV),ci2=Math.min(NU-1,Math.ceil((Q.i+1)/SU)),cj2=Math.min(NV-1,Math.ceil((Q.j+1)/SV));fill=Math.min(CONF[ci][cj],CONF[ci2][cj],CONF[ci][cj2],CONF[ci2][cj2]);}var lum=normalView(Q.i,Q.j),')
       .split('ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();}').join('ctx.fillStyle=col;ctx.fill();if(fill>0.95){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();}}')
       .split('\n  }\n }\n if(fineB){').join('\n  }\n fill=1;}\n if(fineB){')
       .split('for(var c=0;c<NU;c++){if(c!==sel)runs').join('for(var c=0;c<NU;c+=CS){if(c!==sel)runs')

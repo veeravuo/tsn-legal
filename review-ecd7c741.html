@@ -543,14 +543,17 @@ button:disabled{opacity:.6}
   $('browse-as').onclick = browseAS;
   $('browse-rs').onclick = browseRS;
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') findHorse(); });
-  // Arrow down: jump to the next horse card (not while typing)
+  // Arrow down: jump to the next horse card, with the bottom of the screen just under its "Use new grid" button
+  // (the card's end if it has no such button); not while typing
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowDown' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     var cards = document.querySelectorAll('.hcard');
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i]; if (!c.offsetParent) continue;
-      if (c.getBoundingClientRect().top > 5) { e.preventDefault(); c.scrollIntoView({ block: 'start' }); return; }
+      var b = c.querySelector('.usd'); if (!b || !b.offsetParent) b = c;
+      var gap = b.getBoundingClientRect().bottom + 12 - window.innerHeight;
+      if (gap > 5) { e.preventDefault(); window.scrollBy(0, gap); return; }
     }
   });
 

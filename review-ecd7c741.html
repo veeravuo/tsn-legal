@@ -321,7 +321,7 @@ button:disabled{opacity:.6}
       (p.test ? '<label class="tog tst"><input type="checkbox"> ' + (p.dense_tag ? '2.5 cm grid' : 'Show test: ' + esc(p.test.action)) + '</label>' : '') +
       (p.dense_tag ? '<label class="tog d90"><input type="checkbox"> 90 points from 2.5 cm grid</label>' +
         '<div class="row"><button class="small usd">' + (p.uses_dense ? 'Stop using new grid' : 'Use new grid') + '</button><span class="meta usdinfo">' + (p.uses_dense ? 'Uses the new grid (' + esc(p.dense_tag) + ')' : '') + '</span></div>' : '') +
-      (p.extra || []).map(function (x, i) { return '<label class="tog tx"><input type="checkbox" data-i="' + i + '"> ' + esc(x.action) + '</label>'; }).join('') +
+      (p.extra || []).map(function (x, i) { return '<label class="tog tx"><input type="checkbox" data-i="' + i + '"' + (/^New processing/.test(x.action) ? ' checked' : '') + '> ' + esc(x.action) + '</label>'; }).join('') +
       '<div class="row">' + '<button class="small t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button>' + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
       '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip' + ((p.tags || []).indexOf(t) >= 0 ? ' on' : '') + '">' + esc(t) + '</button>'; }).join('') + '<span class="meta tagsave"></span></div>' +
       '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
@@ -478,7 +478,8 @@ button:disabled{opacity:.6}
       // a test build with its own photo positions (projected through the camera from the raw scan) uses those as they are
       var own = (tx && p.extra[+tx.dataset.i].overlay) || (!tx && blk && blk.overlay);
       if (own && own.length === pts.length) uv = own;
-      else if (uv && pts.length === 19 && uv.length === 10) uv = Array.from({ length: 19 }, function (_, i) { return Array.from({ length: 17 }, function (_, j) {
+      else if (own && own.length === 10 && pts.length === 19) { uv = own; off = 0; } // own photo positions for the 90 points, filled in between
+      if (uv && pts.length === 19 && uv.length === 10) uv = Array.from({ length: 19 }, function (_, i) { return Array.from({ length: 17 }, function (_, j) {
         var a = i / 2 + off / 50, b = j / 2, i0 = Math.max(0, Math.min(8, Math.floor(a))), j0 = Math.floor(b), i1 = i0 + 1, j1 = Math.min(j0 + 1, 8), fa = a - i0, fb = b - j0;
         return [0, 1].map(function (c) { return (1 - fa) * ((1 - fb) * uv[i0][j0][c] + fb * uv[i0][j1][c]) + fa * ((1 - fb) * uv[i1][j0][c] + fb * uv[i1][j1][c]); });
       }); });

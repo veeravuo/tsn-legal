@@ -15,135 +15,207 @@
 @font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Manrope;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Manrope;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,-apple-system,system-ui,sans-serif;color:#111;background:#f6f6f4;-webkit-font-smoothing:antialiased}
-main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
-h1{margin:0 0 4px;font-size:24px}
-h2{margin:32px 0 10px;font-size:18px}
-p{margin:6px 0;font-size:14px;color:#5d625f;line-height:1.45}
-input{width:100%;font:inherit;font-size:16px;border:1px solid #d5d7d4;border-radius:10px;padding:12px 14px;background:#fff}
-button{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:24px;padding:11px 20px;background:#00622D;color:#fff;cursor:pointer}
-button.ghost{background:#e8e9e6;color:#111}
-button.no{background:#fff;color:#a3271b;border:1px solid #e3c2bd}
-button:disabled{opacity:.6}
-.err{color:#a3271b}
-.box{background:#fff;border-radius:16px;padding:20px;margin-top:16px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
-.stat{background:#fff;border-radius:14px;padding:14px 16px}
-.stat b{display:block;font-size:24px;line-height:1.2}
-.stat span{font-size:13px;color:#5d625f}
-.stat i{font-style:normal;font-size:13px;color:#00622D;font-weight:600}
-.stat.warn b{color:#a35a00}
-.card{background:#fff;border-radius:16px;padding:18px;margin-top:12px}
-.card h3{margin:0;font-size:17px}
-.meta{font-size:13px;color:#5d625f;margin-top:3px}
-.badge{display:inline-block;font-size:13px;font-weight:600;border-radius:20px;padding:4px 10px;margin-top:10px}
-.pass{background:#e3f1e8;color:#00622D}
-.flag{background:#fdeedd;color:#8a4b00}
-.back{margin-top:12px;background:#1c1c1c;border-radius:12px;padding:10px;height:340px}
-.photo{margin-top:12px;position:relative;border-radius:12px;overflow:hidden;background:#1c1c1c}
-.photo canvas{display:block;width:100%;height:auto}
-.back iframe{display:block;width:100%;height:100%;border:0;background:transparent}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
-.tog{display:flex;align-items:center;gap:8px;font-size:14px;flex-basis:100%}
-.row .yes{flex:1}
-.tog input{width:auto}
-.msg{border-top:1px solid #ecedea;padding:12px 0}
-.msg:first-child{border-top:0}
-.msg pre{white-space:pre-wrap;font:inherit;font-size:14px;margin:6px 0 0;color:#222}
-.empty{color:#5d625f;font-size:14px}
+:root{--ink:#0f1110;--mid:#4a4f4c;--muted:#6b706d;--faint:#8a8f8c;--line:#e4e6e2;--bg:#f4f5f2;--soft:#fafaf8;--green:#005025;--greenbg:#e3ede6;--wait:#9a5b00;--rej:#a3271b;--stage:#1c1e1d}
+body{margin:0;font-family:Inter,-apple-system,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:14px}
 [hidden]{display:none!important}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.chip{font-size:13px;font-weight:600;padding:6px 12px;border-radius:16px;background:#fff;color:#333;border:1.5px solid #d6d2c4}
-.chip.on{background:#7a1f1b;color:#fff;border-color:#7a1f1b}
-.small{font-size:13px;padding:8px 14px;background:#fff;color:#00622D;border:1.5px solid #00622D}
-.small.on{background:#fa953d;border-color:#fa953d;color:#fff}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0}
+button:disabled{opacity:.5;cursor:default}
+input{font:inherit}
+a{color:var(--green)}
+kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px solid #d9dbd7;border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+.err{color:var(--rej);font-size:14px}
+.muted{color:var(--muted)}
+/* sign in */
+#signin{max-width:420px;margin:12vh auto;padding:0 16px}
+#signin h1{font-family:Manrope,Inter,sans-serif;font-weight:600;font-size:26px;margin:0 0 6px}
+#signin p{color:var(--mid);margin:6px 0 16px;line-height:1.45}
+.sbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+.sbox input{width:100%;font-size:16px;border:1px solid #d5d7d4;border-radius:10px;padding:12px 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{font-weight:600;font-size:15px;border-radius:10px;padding:11px 22px;background:var(--green);color:#fff}
+.btn.q{background:transparent;color:var(--mid);font-weight:500;padding:11px 14px}
+.btn.q.red{color:var(--rej)}
+.btn.line{background:#fff;border:1px solid #d9dbd7;color:var(--ink);font-weight:500;padding:9px 14px;font-size:14px}
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:20px;padding:12px 28px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-family:Manrope,Inter,sans-serif;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.brand span{color:var(--muted)}
+.seg{display:flex;gap:2px;padding:3px;background:#eef0ec;border-radius:10px}
+.seg button{padding:7px 16px;border-radius:8px;color:var(--mid);font-weight:500;font-size:14px}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(15,17,16,.08)}
+.seg.sm{border-radius:9px;background:#eceee9}
+.seg.sm button{padding:5px 12px;font-size:13px;border-radius:7px}
+.find{flex:1 1 200px;max-width:300px;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #e0e2de;border-radius:9px;color:var(--muted)}
+.find input{border:0;outline:0;flex:1;min-width:0;background:transparent;font-size:14px;color:var(--ink)}
+.prog{margin-left:auto;display:flex;flex-direction:column;gap:6px;min-width:250px;font-size:13px;color:var(--mid)}
+.prog b{color:var(--ink);font-weight:600}
+.prog .track{height:4px;background:#e8eae6;border-radius:4px;overflow:hidden}.prog .track i{display:block;height:100%;background:var(--green)}
+.out{color:var(--muted);font-size:13px}
+/* review mode */
+.rv{display:flex;align-items:flex-start}
+#rail{flex:0 0 260px;position:sticky;top:61px;height:calc(100vh - 61px);overflow-y:auto;padding:20px 12px 100px 18px;border-right:1px solid var(--line);background:var(--soft)}
+#rail h2{font-size:13px;font-weight:600;color:var(--mid);margin:0 8px 14px}
+#rail .grp{font-size:12px;color:var(--muted);margin:16px 8px 6px}
+.qh{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:8px;font-size:14px;text-align:left}
+.qh:hover{background:#eef0ec}
+.qh.on{background:var(--greenbg);color:#003a1b;font-weight:600}
+.qh .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qh .c{font-size:12px;color:var(--muted);font-weight:500}.qh .c.fl{color:#9a3412}
+.dot{flex:none;width:8px;height:8px;border-radius:50%}
+.dot.sad{background:#c08a1e}.dot.cov{background:var(--green)}.dot.none{border:1.5px solid var(--faint)}
+#hz{flex:1;min-width:0;padding:24px 32px 120px}
+.hh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px}
+.hh h1{margin:0;font-family:Manrope,Inter,sans-serif;font-weight:600;font-size:32px;letter-spacing:-.02em}
+.hh .meta{margin-top:6px;color:var(--mid)}
+.hh .ss{color:var(--green);font-weight:600}.hh .noss{color:var(--wait);font-weight:600}
+.sep{color:#a3a7a4;margin:0 4px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:16px 0 4px}
+.sth{flex:none;display:flex;align-items:center;gap:10px;padding:7px 14px 7px 7px;background:#fff;border:1px solid #e0e2de;border-radius:10px;text-align:left}
+.sth.on{border:1.5px solid var(--ink);padding:6.5px 13.5px 6.5px 6.5px}
+.sth img,.sth .noimg{width:48px;height:36px;border-radius:6px;object-fit:cover;background:#d5ddd7;display:block}
+.sth .d{font-size:13px;font-weight:600;display:block}.sth .s{font-size:12px;display:block;margin-top:2px}
+.s.appr{color:var(--green)}.s.rej{color:var(--rej)}.s.nn{color:var(--muted)}.s.wait{color:var(--wait)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:16px 0 14px;font-size:13px;color:var(--mid)}
+.tools label{display:flex;align-items:center;gap:6px}
+.tools select{font:inherit;font-size:13px;border:1px solid #e0e2de;border-radius:8px;padding:5px 8px;background:#fff;color:var(--mid)}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stage.one{grid-template-columns:minmax(0,1fr)}
+.pn{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.pn .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;min-height:46px;font-weight:600}
+.pn .ph .r{display:flex;align-items:center;gap:10px;font-weight:400;font-size:12px;color:var(--muted)}
+.pn.ss .ph .t{color:var(--green)}
+.pill{padding:4px 10px;background:var(--ink);color:#fff;border-radius:999px;font-size:12px;font-weight:600}
+.vw{background:var(--stage);height:380px;position:relative}
+.vw iframe{display:block;width:100%;height:100%;border:0}
+.vw .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b9bdba;font-size:13px}
+.pn .pf{padding:10px 16px;font-size:12px;color:var(--muted)}
+.pn .pf .fl{color:#9a3412}
+.below{display:flex;flex-wrap:wrap;gap:20px;margin-top:20px}
+.photo{flex:1 1 380px;position:relative;border-radius:14px;overflow:hidden;background:var(--stage);align-self:flex-start}
+.photo canvas{display:block;width:100%;height:auto}
 .photo.marking canvas{cursor:crosshair}
+.side{flex:1 1 380px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.lbl{font-size:12px;color:var(--muted);margin-bottom:8px}
+.tl{display:flex;flex-wrap:wrap;gap:4px 16px}
+.tl button{padding:4px 0;font-size:14px}
+.tl button:hover{color:var(--green)}
+.tl button.on{color:var(--green);font-weight:600}
+.info{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.spbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px;font-size:13px;color:var(--mid)}
+.spbar button{font-weight:600;color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 10px;border:1px solid #e0e2de;background:#fff;border-radius:999px;font-size:12px;color:var(--mid)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.xbox{margin-top:20px}
+.xbox .vw{border-radius:14px;overflow:hidden}
+.cmp input{width:100%;max-width:420px;padding:8px 12px;border:1px solid #e0e2de;border-radius:9px;font-size:14px}
+.cmp .legend{font-size:13px;margin:10px 0 8px;color:var(--mid)}.cmp .legend b.a{color:#3d8f87}.cmp .legend b.b{color:#b5674c}
+.cmpview .back,.rawbox{background:var(--stage);height:420px;border-radius:14px;overflow:hidden;padding:0}
+.cmpview .back iframe,.rawbox iframe{display:block;width:100%;height:100%;border:0}
+.empty{color:var(--muted);padding:40px 0}
+/* bottom decision bar */
+.dec{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 32px;background:rgba(255,255,255,.97);border-top:1px solid var(--line)}
+.dec .keys{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.dec .acts{margin-left:auto;display:flex;gap:6px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90vw}
+.toast.bad{background:var(--rej)}
+/* list modes */
+.wide{max-width:1120px;margin:0 auto;padding:28px 32px 80px}
+.wh{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}
+.wh h1{margin:0 auto 0 0;font-family:Manrope,Inter,sans-serif;font-weight:600;font-size:28px;letter-spacing:-.02em}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;min-width:760px}
+.tbl th{text-align:left;color:var(--muted);font-size:12px;font-weight:500;padding:12px 18px}
+.tbl td{padding:11px 18px;border-top:1px solid #eef0ec;color:var(--mid);vertical-align:middle}
+.tbl tr.go{cursor:pointer}.tbl tr.go:hover td{background:#f7faf8}
+.tbl td b{color:var(--ink);font-weight:600}.tbl td .sub{font-size:12px;color:var(--muted)}
+.tbl .yes{color:var(--green);font-weight:500}.tbl .no{color:var(--wait)}.tbl .fl{color:#9a3412;font-size:12px}
+.tbl img,.tbl .noimg{width:56px;height:42px;border-radius:6px;object-fit:cover;background:#d5ddd7;display:block}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:22px;font-weight:600}.stat span{font-size:13px;color:var(--muted)}.stat i{font-style:normal;font-size:12px;color:var(--green);font-weight:600}
+.stat.warn b{color:var(--wait)}
+.wide h2{font-size:15px;font-weight:600;margin:30px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 18px}
+.msg{border-top:1px solid #eef0ec;padding:12px 0}.msg:first-child{border-top:0}
+.msg pre{white-space:pre-wrap;font:inherit;font-size:14px;margin:6px 0 0;color:#222}
+.meta{font-size:12px;color:var(--muted);margin-top:2px}
+/* point editor (review-edit.js) */
 .ed-wrap{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 .ed{background:#1c1c1c;color:#eee;border-radius:14px;width:min(1000px,100%);height:min(760px,100%);display:flex;flex-direction:column;padding:14px;gap:10px}
+.ed button{font-weight:600;font-size:14px;border-radius:10px;padding:9px 16px;background:var(--green);color:#fff}
 .ed-top{display:flex;gap:12px;align-items:flex-start}.ed-help{flex:1;font-size:12px;color:#aaa}
-.ed-x{background:transparent;font-size:24px;padding:0 8px;color:#fff}
+.ed .ed-x{background:transparent;font-size:24px;padding:0 8px;color:#fff}
 .ed-cv{flex:1;min-height:0;width:100%;touch-action:none;background:#141414;border-radius:10px}
-.ed-bar,.ed-save{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ed-bar button{font-size:13px;padding:8px 14px;background:#2d2d2d}
+.ed-bar,.ed-save{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ed .ed-bar button{font-size:13px;padding:8px 14px;background:#2d2d2d}
 .ed-sp{flex:1}.ed-name{flex:1;min-width:220px;font:inherit;padding:10px 12px;border-radius:10px;border:0}
 .ed [hidden]{display:none!important}
 .ed-msg{color:#f2c94c;margin:0;font-size:13px}
-.cmp{margin-top:12px}.cmp input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid #d6d2c4}
-.cmp .legend{font-size:13px;margin:8px 0 0;color:#333}.cmp .legend b.a{color:#3d8f87}.cmp .legend b.b{color:#b5674c}
-.hlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.hrow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;border:1.5px solid transparent;text-align:left;font:inherit;color:inherit;width:100%}
-.hrow:hover,.hrow:focus{border-color:#00622D;outline:none}
-.hrow img,.hrow .noimg{width:64px;height:48px;object-fit:cover;border-radius:8px;background:#e9e6dc;flex:none}
-.hrow .nm{font-weight:600;font-size:15px}
-.hrow .st{font-size:13px;color:#555}
-.hrow .ok{color:#00622D;font-weight:600}
-.hfilt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.hfilt button.on{background:#00622D;color:#fff}
-.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin-top:10px}
-.sth{flex:none;width:112px;background:#fff;border-radius:12px;padding:6px;border:2px solid transparent;cursor:pointer;font:inherit;color:inherit;text-align:left}
-.sth.on{border-color:#00622D}
-.sth img,.sth .noimg{width:100%;height:68px;object-fit:cover;border-radius:8px;background:#e9e6dc;display:block}
-.sth .d{font-size:12px;margin-top:4px}
-.sth .s{font-size:12px;font-weight:600}
-.s.appr{color:#00622D}.s.rej{color:#7a1f1b}.s.nn{color:#777}.s.wait{color:#9a5b00}
-.hkeys{font-size:12px;color:#666;margin-top:6px}
+@media (max-width:900px){#rail{display:none}.stage{grid-template-columns:minmax(0,1fr)}#hz{padding:20px 16px 140px}.bar{padding:10px 16px}.prog{min-width:0;margin-left:0;flex-basis:100%}}
 </style>
 </head>
 <body>
-<main>
 <section id="signin" hidden>
 <h1>Review</h1>
 <p>Sign in with your The Saddle Network account. We’ll email you a code.</p>
-<div class="box">
+<div class="sbox">
 <div id="step1">
 <input type="email" id="email" autocomplete="email" placeholder="Your email">
-<div class="row"><button id="send">Send code</button></div>
+<div class="row"><button class="btn" id="send">Send code</button></div>
 </div>
 <div id="step2" hidden>
 <p id="sentto"></p>
 <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email">
-<div class="row"><button id="verify">Sign in</button><button id="again" class="ghost">Use another email</button></div>
+<div class="row"><button class="btn" id="verify">Sign in</button><button class="btn q" id="again">Use another email</button></div>
 </div>
 <p class="err" id="serr" hidden></p>
 </div>
 </section>
 
-<section id="app" hidden>
-<div class="top"><h1>Review</h1><button id="out" class="ghost">Sign out</button></div>
-<p id="updated"></p>
+<div id="app" hidden>
+<header class="bar">
+<div class="brand">The Saddle Network <span>Review</span></div>
+<nav class="seg" id="modes" aria-label="Mode">
+<button data-m="review" class="on">Review</button><button data-m="horses">Horses</button><button data-m="scans">Scans</button><button data-m="inbox">Inbox</button>
+</nav>
+<label class="find"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="q" placeholder="Find a horse" aria-label="Find a horse"></label>
+<div class="prog" id="prog"></div>
+<button class="out" id="out">Sign out</button>
+</header>
+
+<div id="m-review" class="rv">
+<aside id="rail" aria-label="Up next"></aside>
+<main id="hz"><p class="empty">Loading…</p></main>
+</div>
+
+<div id="m-horses" hidden><main class="wide">
+<div class="wh"><h1>Horses</h1><div class="seg sm" id="hf"></div></div>
+<div class="tbl" id="htbl"></div>
+<p class="note">Click a horse to open it in Review. Same order as the Review queue: saddle and no search scan first.</p>
+</main></div>
+
+<div id="m-scans" hidden><main class="wide">
+<div class="wh"><h1>Scans</h1></div>
+<div class="seg sm" id="sf" style="flex-wrap:wrap;display:inline-flex;margin-bottom:16px"></div>
+<p class="note" id="smsg" style="margin:0 0 12px"></p>
+<div class="tbl" id="stbl"></div>
+</main></div>
+
+<div id="m-inbox" hidden><main class="wide">
+<div class="wh"><h1>Inbox</h1></div>
 <div class="stats" id="stats"></div>
+<h2>Contact messages, last 14 days</h2><div class="card" id="msgs"></div>
+<h2>Failed scans sent, last 14 days</h2><div class="card" id="failed"></div>
+<h2>Scanning feedback</h2><div class="card" id="fb"></div>
+</main></div>
 
-<h2>Find a horse</h2>
-<div class="box">
-<div class="row" style="margin-top:0"><input id="q" placeholder="Horse name" style="flex:1"><button id="find">Find</button></div>
-<div class="row"><button id="byhorse">Review by horse</button><button id="browse">Browse approved</button><button id="browse-rej">Browse rejected</button><button id="browse-ps">Unapproved, has saddle</button><button id="browse-as">Approved, has saddle</button><button id="browse-rs">Rejected, has saddle</button><button id="browse-v3l">V3 Square loss review</button><label class="tog"><input type="checkbox" id="dense2"> Use 2 cm test versions (3D and Compare)</label></div>
-<p class="empty" id="fmsg" hidden></p>
+<div class="dec" id="dec" hidden></div>
+<div class="toast" id="aerr" role="status" hidden></div>
 </div>
-<div id="found"></div>
-
-<!-- hidden while a browse list or a search is shown; reload the page to see everything again -->
-<div id="rest">
-<h2 id="h-pass">Suggested: approve</h2>
-<p>The automatic check found nothing wrong with these. Approve them, or reject any that look wrong.</p>
-<div id="list-pass"></div>
-
-<h2 id="h-flag">Flagged by the check</h2>
-<p>These have a large unseen area or a sudden jump. Have a look before you approve them.</p>
-<div id="list-flag"></div>
-
-<h2>Scanning feedback</h2>
-<div class="box" id="fb"></div>
-
-<h2>Failed scans sent, last 14 days</h2>
-<div class="box" id="failed"></div>
-
-<h2>Contact messages, last 14 days</h2>
-<div class="box" id="msgs"></div>
-</div>
-<p class="err" id="aerr" hidden></p>
-</section>
-</main>
 <script src="viewer3d.js"></script>
 <script src="review-edit.js"></script>
 <script src="review-compare.js"></script>
@@ -195,45 +267,8 @@ button:disabled{opacity:.6}
   };
   $('again').onclick = function () { showSignin(''); };
   $('out').onclick = function () { showSignin(''); };
-
-  function stat(n, label, nw, warn) {
-    return '<div class="stat' + (warn ? ' warn' : '') + '"><b>' + n + '</b><span>' + label + '</span>' + (nw ? ' <i>+' + nw + ' today</i>' : '') + '</div>';
-  }
   var data = null, ACTIONS = [], TAGS = ['Too much movement', 'Started too far forward', 'Phone tilted', 'Parts of the back not seen', 'Hand in scan', 'Mane in scan', 'Not a horse', 'Scan too close/timeout', 'Bad lighting (Strong shadows/highlights warping the result)', 'Horse facing wrong direction', 'Other'];
   var REASONS = { app_problem: 'Problem with the app', account_data: 'My account or data', feedback: 'Feedback or an idea', fitter_business: 'Saddle fitter or business', press: 'Press', other: 'Something else' };
-  function render() {
-    var s = data.stats;
-    $('stats').innerHTML =
-      stat(s.waiting, 'Scans waiting', 0, s.waiting > 0) +
-      stat(s.waiting_flagged, 'of them flagged', 0, s.waiting_flagged > 0) +
-      stat(s.in_search, 'Horses in saddle search') +
-      stat(s.users, 'Users', s.users_new) +
-      stat(s.horses, 'Horses', s.horses_new) +
-      stat(s.saddles, 'Saddles', s.saddles_new) +
-      stat(s.scans, 'Scans', s.scans_new) +
-      stat(s.storage_mb >= 1024 ? (s.storage_mb / 1024).toFixed(1) + ' GB' : s.storage_mb + ' MB', 'Storage of 100 GB included', 0, s.storage_mb > 80 * 1024) +
-      stat(s.waitlist_eu, 'EU waitlist') +
-      stat(s.waitlist_android, 'Android waitlist') +
-      stat(s.messages_new, 'New messages today') +
-      (data.dense ? stat(data.dense.current, 'Dense grids (' + data.dense.tag + ')') +
-        stat(data.dense.waiting, 'Waiting for a dense grid', 0, data.dense.waiting > 0) +
-        stat(data.dense.no_raw, 'No raw file yet') : '');
-    var pass = data.pending.filter(function (p) { return p.check_result !== 'flag'; }), flag = data.pending.filter(function (p) { return p.check_result === 'flag'; });
-    $('list-pass').innerHTML = pass.length ? '' : '<p class="empty">Nothing here.</p>';
-    $('list-flag').innerHTML = flag.length ? '' : '<p class="empty">Nothing here.</p>';
-    pass.forEach(function (p) { $('list-pass').appendChild(card(p)); });
-    flag.forEach(function (p) { $('list-flag').appendChild(card(p)); });
-    var f = data.feedback || { difficult: 0, ok: 0, easy: 0 }, rs = data.reasons || {};
-    var tot = f.difficult + f.ok + f.easy;
-    $('fb').innerHTML = tot ? '<p style="margin:0 0 8px;color:#111"><b>' + tot + '</b> answers · Difficult ' + f.difficult + ' · OK ' + f.ok + ' · Easy ' + f.easy + '</p>' +
-      Object.keys(rs).sort(function (a, b) { return rs[b] - rs[a]; }).map(function (k) { return '<p style="margin:4px 0">' + esc(k) + ': <b>' + rs[k] + '</b></p>'; }).join('') : '<p class="empty">No answers yet.</p>';
-    $('failed').innerHTML = (data.failed || []).length ? data.failed.map(function (x) {
-      return '<div class="msg"><b>' + esc(x.tag) + '</b> · ' + esc(x.phone_model || '') + ' · ' + esc(x.app_version || '') + '<div class="meta">' + new Date(x.created_at).toLocaleString() + '</div><pre>' + esc(x.error || '') + '</pre>' + (x.url ? '<a href="' + esc(x.url) + '">Download scan file</a>' : '') + '</div>';
-    }).join('') : '<p class="empty">None yet.</p>';
-    $('msgs').innerHTML = data.messages.length ? data.messages.map(function (m) {
-      return '<div class="msg"><b>' + esc(m.name) + '</b> · ' + esc(m.reason) + ' · <a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a><div class="meta">' + new Date(m.created_at).toLocaleString() + '</div><pre>' + esc(m.message) + '</pre></div>';
-    }).join('') : '<p class="empty">No messages.</p>';
-  }
   // Dots at given 3D positions, drawn inside the 3D viewer: [{x, h, fill, label}]
   function dotsJs(list) {
     return list.map(function (d) {
@@ -288,13 +323,8 @@ button:disabled{opacity:.6}
   }
   function sparse(g) { if (!g || g.length !== 19) return g; return g.filter(function (r, k) { return k % 2 === 0; }).map(function (r) { return r.filter(function (q, j) { return j % 2 === 0; }); }); }
   function isDense(q) { return !!(q.test && /cm grid/.test(q.test.action || '')); }
-  document.addEventListener('change', function (e) {
-    if (!e.target || e.target.id !== 'dense2') return;
-    document.querySelectorAll('.tst input').forEach(function (c) { c.checked = e.target.checked; c.dispatchEvent(new Event('change')); });
-  });
-  // a view that carries a confidence per point (4th number between 0 and 1, look surfaces): its squares can fade by it
   function hasFade(p) { return (p.extra || []).some(function (x) { return x.points && x.points.length > 30 && x.points.some(function (r) { return r.some(function (q) { return q[3] > 0 && q[3] < 1; }); }); }); }
-  function DENSE() { var c = document.getElementById('dense2'); return !!(c && c.checked); }
+  function DENSE() { return VIEW.surf === 'grid'; }
   // Lines are always drawn from the 2.5 cm grid when the shown shape comes from it; the 90 points only say where the cuts are and what is compared (sparse() below)
   // a scan switched to its best-covered blanket: that blanket is its 2.5 cm grid from then on
   function blanketOf(q) { if (!(q.uses_dense && q.edit && /blanket/.test(q.edit.action || ''))) return null; return (q.extra || []).filter(function (x) { return /blanket/i.test(x.action); })[0] || null; }
@@ -322,94 +352,256 @@ button:disabled{opacity:.6}
     box.innerHTML = '<p class="legend"><b class="a">' + esc((a.horse && a.horse.name) || 'This scan') + '</b> (green) and <b class="b">' + esc((b.horse && b.horse.name) || 'Other') + '</b> (orange), marks: red for ' + esc((a.horse && a.horse.name) || 'this scan') + ', yellow for ' + esc((b.horse && b.horse.name) || 'the other') + '. <b>Match ' + res.score + '%</b>. Lined up on the marks, then slid ' + (Math.abs(res.slide) < 0.25 ? 'not at all' : (Math.abs(res.slide) / 5).toFixed(1) + ' points ' + (res.slide < 0 ? 'towards the tail' : 'towards the withers')) + ' for the best match (at most 1 point either way). Compared over ' + (res.length / 5 + 1).toFixed(0) + ' points.</p><div class="back"></div>';
     var f = document.createElement('iframe'); f.title = 'Comparison'; f.setAttribute('srcdoc', html); box.querySelector('.back').appendChild(f);
   }
-  function card(p, found) {
-    var h = p.horse || {}, el = document.createElement('div'); el.className = 'card hcard';
-    var bits = [h.breed, h.height_cm ? h.height_cm + ' cm' : '', h.year_of_birth ? 'born ' + h.year_of_birth : ''].filter(Boolean).join(' · ');
-    var badge = p.check_result === 'flag'
-      ? '<span class="badge flag">Flagged: ' + esc((p.check_reasons || []).join(', ')) + '</span>'
-      : '<span class="badge pass">Check passed · ' + p.check_unseen_pct + '% unseen · largest jump ' + p.check_max_jump_cm + ' cm</span>';
-    el.innerHTML = '<h3>' + esc(h.name || 'Horse') + '</h3>' +
-      '<div class="meta">' + esc(bits || 'No details') + '</div>' +
-      '<div class="meta">Saddles: ' + esc(p.saddles.length ? p.saddles.join('; ') : 'none yet') + '</div>' +
-      '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + (p.shape && typeof p.shape.tilted === 'number' ? ' · tilted ' + Math.round(p.shape.tilted * 100) + '% of the scan' : '') + '</div>' + '<div class="meta">Dense grid: ' + esc(p.dense_tag || 'none yet') + (p.dense_offset ? ' · blanket ' + (p.dense_offset > 0 ? p.dense_offset / 10 + ' cm toward the tail' : -p.dense_offset / 10 + ' cm toward the withers') : '') + (p.dense_mode === 'depth' ? ' · depth only' : '') + '</div>' + badge +
-      (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : p.review_status === 'not_needed' ? 'Not needed (horse already has a search scan)' : 'Waiting for review') + '</b></div>' : '') +
-      (p.photo_url ? '<div class="photo"><canvas></canvas></div>' +
-        '<div class="row"><button class="small spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button><button class="small spn-ok" hidden>Save spine</button><button class="small spn-x" hidden>Cancel</button><span class="meta spn-help" hidden>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span></div>' : '') +
-      '<div class="back"></div>' +
-      '<div class="row"><button class="small rawb">Show raw</button><span class="meta rawinfo"></span></div><div class="back rawbox" hidden></div>' +
-      (p.test ? '<label class="tog tst"><input type="checkbox"> ' + (p.dense_tag ? '2.5 cm grid' : 'Show test: ' + esc(p.test.action)) + '</label>' : '') +
-      (p.dense_tag ? '<label class="tog d90"><input type="checkbox"> 90 points from 2.5 cm grid</label>' +
-        '<div class="row"><button class="small usd">' + (p.uses_dense ? 'Stop using new grid' : 'Use new grid') + '</button><span class="meta usdinfo">' + (p.uses_dense ? 'Uses the new grid (' + esc(p.dense_tag) + ')' : '') + '</span></div>' : '') +
-      (p.extra || []).map(function (x, i) { return '<label class="tog tx"><input type="checkbox" data-i="' + i + '"' + (/^New processing/.test(x.action) ? ' checked' : '') + '> ' + esc(x.action) + '</label>'; }).join('') +
-      '<div class="row">' + '<button class="small t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button>' + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
-      '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip' + ((p.tags || []).indexOf(t) >= 0 ? ' on' : '') + '">' + esc(t) + '</button>'; }).join('') + '<span class="meta tagsave"></span></div>' +
-      '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
-      (hasFade(p) ? '<label class="tog fd"><input type="checkbox"> Show fade (squares fade where the scan saw the surface less well)</label>' : '') +
-      (p.photo_url && p.overlay ? '<label class="tog ph"><input type="checkbox" checked> Photo on 3D</label>' : '') +
-      (found && p.approved ? '<button class="no un">Un-approve</button>' : found && (p.review_status === 'rejected' || p.review_status === 'not_needed') ? '<button class="yes">Approve</button>' + (p.review_status === 'not_needed' ? '<button class="ghost back2q">Back to waiting</button>' : '') : '<button class="no">Reject</button><button class="ghost nn">Not needed</button><button class="yes">Approve</button>') + '</div>' +
-      '<div class="cmp"><input placeholder="Compare to… (type a horse name)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
+
+  // ===================== Review page (26 Dec 2026): modes Review / Horses / Scans / Inbox =====================
+  // One view setting for every 3D view on the page: surface, photo, fade, unseen points
+  var VIEW = { surf: '90', other: '', photo: true, fade: false, unseen: false };
+  var MODE = 'review', HORSES = null, curHorse = null, curIdx = 0, SKIPPED = [], CUR = null;
+  function dstr(t) { return t ? new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : ''; }
+  function tstr(t) { return t ? new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; }
+  function toast(m, bad) { var t = $('aerr'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, bad ? 6000 : 3500); }
+  function fail(e, m) { if (e === 'signin') showSignin('Please sign in again.'); else toast(m || 'That didn’t work. Try again.', true); }
+  function stLabel(q) { return q.approved ? ['appr', 'Search scan'] : q.review_status === 'rejected' ? ['rej', 'Rejected'] : q.review_status === 'not_needed' ? ['nn', 'Not needed'] : ['wait', 'Waiting']; }
+  function isWaiting(q) { return !q.approved && !q.review_status; }
+
+  // ---- modes ----
+  function setMode(m) {
+    MODE = m;
+    [].forEach.call($('modes').children, function (b) { b.classList.toggle('on', b.dataset.m === m); });
+    $('m-review').hidden = m !== 'review'; $('m-horses').hidden = m !== 'horses'; $('m-scans').hidden = m !== 'scans'; $('m-inbox').hidden = m !== 'inbox';
+    $('dec').hidden = m !== 'review' || !CUR;
+    if (m === 'horses') drawHorses();
+    if (m === 'scans') drawScans();
+    if (m === 'inbox') drawInbox();
+    window.scrollTo(0, 0);
+  }
+  [].forEach.call($('modes').children, function (b) { b.onclick = function () { setMode(b.dataset.m); }; });
+  $('q').addEventListener('input', function () { if (MODE !== 'horses') setMode('horses'); else drawHorses(); });
+
+  // ---- horses, queue and coverage ----
+  function loadHorses() { return call({ action: 'horses' }).then(function (j) { HORSES = j.horses; drawProg(); drawRail(); if (MODE === 'horses') drawHorses(); return HORSES; }); }
+  function drawProg() {
+    var H = HORSES || [], cov = H.filter(function (h) { return h.approved; }).length, sad = H.filter(function (h) { return h.saddle; }), sc = sad.filter(function (h) { return h.approved; }).length;
+    $('prog').innerHTML = '<div><b>' + cov + ' of ' + H.length + '</b> horses have a search scan <span class="sep">·</span> with a saddle <b>' + sc + ' of ' + sad.length + '</b></div>' +
+      '<div class="track"><i style="width:' + (H.length ? Math.round(100 * cov / H.length) : 0) + '%"></i></div>';
+  }
+  function byWait(a, b) { return (b.waiting - a.waiting) || String(b.latest_at).localeCompare(String(a.latest_at)); }
+  // Up next: saddle horses with no search scan, then horses that have one but still have scans waiting, then the rest with no search scan
+  function queueGroups() {
+    var H = (HORSES || []).filter(function (h) { return h.waiting > 0; });
+    var g = [
+      ['Saddle, no search scan', 'sad', H.filter(function (h) { return h.saddle && !h.approved; }).sort(byWait)],
+      ['Has a search scan, more waiting', 'cov', H.filter(function (h) { return h.approved; }).sort(byWait)],
+      ['No search scan', 'none', H.filter(function (h) { return !h.saddle && !h.approved; }).sort(byWait)]];
+    g.forEach(function (x) { x[2] = x[2].filter(function (h) { return SKIPPED.indexOf(h.id) < 0; }).concat(x[2].filter(function (h) { return SKIPPED.indexOf(h.id) >= 0; })); });
+    return g;
+  }
+  function queue() { var out = []; queueGroups().forEach(function (g) { out = out.concat(g[2]); }); return out; }
+  function drawRail() {
+    var cur = curHorse && curHorse.horse && curHorse.horse.id, html = '<h2>Up next</h2>';
+    queueGroups().forEach(function (g) {
+      if (!g[2].length) return;
+      html += '<div class="grp">' + g[0] + ' (' + g[2].length + ')</div>' + g[2].map(function (h) {
+        return '<button class="qh' + (h.id === cur ? ' on' : '') + '" data-id="' + h.id + '"' + (h.id === cur ? ' aria-current="true"' : '') + '><span class="dot ' + g[1] + '"></span><span class="n">' + esc(h.name || 'Horse') + '</span>' +
+          (h.flagged ? '<span class="c fl">' + h.waiting + ' waiting, ' + h.flagged + ' flagged</span>' : '<span class="c">' + h.waiting + ' waiting</span>') + '</button>';
+      }).join('');
+    });
+    if (!queue().length) html += '<p class="muted" style="margin:0 8px">Nothing waiting.</p>';
+    $('rail').innerHTML = html;
+    [].forEach.call($('rail').querySelectorAll('.qh'), function (b) { b.onclick = function () { openHorse(b.dataset.id); }; });
+  }
+  function nextHorse(skip) {
+    var cur = curHorse && curHorse.horse && curHorse.horse.id;
+    if (skip && cur && SKIPPED.indexOf(cur) < 0) SKIPPED.push(cur);
+    var all = queue(), at = all.findIndex(function (h) { return h.id === cur; });
+    var Q = at >= 0 ? all.slice(at + 1).concat(all.slice(0, at)) : all;
+    if (skip && at >= 0) Q = all.filter(function (h) { return h.id !== cur; });
+    if (!Q.length) { curHorse = null; CUR = null; $('dec').hidden = true; $('hz').innerHTML = '<p class="empty">Nothing is waiting for review. Every horse in the queue is done.</p>'; drawRail(); return; }
+    openHorse(Q[0].id);
+  }
+
+  // ---- one horse ----
+  function openHorse(id, scanId) {
+    if (MODE !== 'review') setMode('review');
+    $('hz').innerHTML = '<p class="empty">Loading…</p>';
+    return call({ action: 'horse', id: id }).then(function (j) {
+      curHorse = j;
+      var S2 = j.scans, at = scanId ? S2.findIndex(function (q) { return q.id === scanId; }) : -1, first = S2.findIndex(isWaiting);
+      curIdx = at >= 0 ? at : first >= 0 ? first : 0;
+      drawHorse(); drawRail();
+    }).catch(function (e) { fail(e, 'That horse didn’t load. Try again.'); });
+  }
+  function searchScan() { return curHorse && curHorse.scans.filter(function (q) { return q.approved; })[0]; }
+  function drawHorse() {
+    var j = curHorse, h = j.horse || {}, S2 = j.scans, hz = $('hz');
+    if (!S2.length) { hz.innerHTML = '<p class="empty">This horse has no scans to show.</p>'; CUR = null; $('dec').hidden = true; return; }
+    var p = S2[curIdx], ss = searchScan(), other = ss && ss.id !== p.id ? ss : (p.approved ? S2.filter(function (q) { return q.approved && q.id !== p.id; })[0] : null);
+    var saddles = (S2[0].saddles || []).join('; ');
+    hz.innerHTML = '<div class="hh"><div style="flex:1;min-width:260px"><h1>' + esc(h.name || 'Horse') + '</h1><div class="meta">' +
+      esc([h.breed, h.height_cm ? h.height_cm + ' cm' : '', h.year_of_birth ? 'born ' + h.year_of_birth : ''].filter(Boolean).join(' · ')) +
+      (h.breed || h.height_cm || h.year_of_birth ? '<span class="sep">·</span>' : '') + 'Saddle: ' + esc(saddles || 'none yet') + '<span class="sep">·</span>' +
+      (ss ? '<span class="ss">Search scan from ' + dstr(ss.created_at) + '</span>' : '<span class="noss">No search scan yet</span>') + '</div></div>' +
+      '<div class="row" style="margin:0"><button class="btn q" id="skip">Skip horse</button><button class="btn line" id="nexth">Next horse <kbd>Space</kbd></button></div></div>' +
+      '<div class="strip" role="tablist" aria-label="Scans">' + S2.map(function (q, i) { var l = stLabel(q); return '<button role="tab" aria-selected="' + (i === curIdx) + '" class="sth' + (i === curIdx ? ' on' : '') + '" data-i="' + i + '">' +
+        (q.photo_url ? '<img loading="lazy" alt="" src="' + esc(q.photo_url) + '">' : '<span class="noimg"></span>') + '<span><span class="d">' + tstr(q.created_at) + '</span><span class="s ' + l[0] + '">' + l[1] + (q.is_test ? ', test' : '') + '</span></span></button>'; }).join('') + '</div>' +
+      '<div class="tools" id="vtools"></div><div id="scanbox"></div>';
+    $('skip').onclick = function () { nextHorse(true); };
+    $('nexth').onclick = function () { nextHorse(false); };
+    [].forEach.call(hz.querySelectorAll('.sth'), function (b) { b.onclick = function () { curIdx = +b.dataset.i; drawHorse(); }; });
+    var on = hz.querySelector('.sth.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    CUR = scanView(p, other, ss);
+    $('scanbox').appendChild(CUR.el);
+    drawTools(p);
+    drawDec(p);
+  }
+
+  // ---- the view controls (one row, shared by both 3D views) ----
+  function drawTools(p) {
+    var others = (p.extra || []).filter(function (x) { return !/^New processing/.test(x.action); });
+    if (VIEW.other && !others.some(function (x) { return x.action === VIEW.other; })) VIEW.other = '';
+    var T = $('vtools');
+    T.innerHTML = '<div class="seg sm" role="group" aria-label="Surface">' + [['90', '90 points'], ['grid', '2.5 cm grid'], ['new', 'New processing']].map(function (s) {
+      return '<button data-s="' + s[0] + '" class="' + (VIEW.surf === s[0] && !VIEW.other ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div>' +
+      (others.length ? '<select aria-label="Other test views"><option value="">Other test views…</option>' + others.map(function (x) { return '<option' + (VIEW.other === x.action ? ' selected' : '') + '>' + esc(x.action) + '</option>'; }).join('') + '</select>' : '') +
+      '<label><input type="checkbox" data-k="photo"' + (VIEW.photo ? ' checked' : '') + '> Photo</label>' +
+      '<label><input type="checkbox" data-k="fade"' + (VIEW.fade ? ' checked' : '') + '> Fade</label>' +
+      '<label><input type="checkbox" data-k="unseen"' + (VIEW.unseen ? ' checked' : '') + '> Unseen points</label>';
+    [].forEach.call(T.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { VIEW.surf = b.dataset.s; VIEW.other = ''; drawTools(p); if (CUR) CUR.redraw(); }; });
+    var sel = T.querySelector('select'); if (sel) sel.onchange = function () { VIEW.other = sel.value; drawTools(p); if (CUR) CUR.redraw(); };
+    [].forEach.call(T.querySelectorAll('[data-k]'), function (c) { c.onchange = function () { VIEW[c.dataset.k] = c.checked; if (CUR) CUR.redraw(); }; });
+  }
+
+  // ---- 3D view of one scan with the current VIEW: returns the viewer html, or null while its look surface loads ----
+  function viewHtml(p, redraw) {
+    var tx = null;
+    if (VIEW.other) tx = (p.extra || []).filter(function (x) { return x.action === VIEW.other; })[0] || null;
+    else if (VIEW.surf === 'new') tx = (p.extra || []).filter(function (x) { return /^New processing/.test(x.action); })[0] || null;
+    var tst = VIEW.surf === 'grid' && !VIEW.other;
+    var blk = blanketOf(p), dg = blk ? blk.points : (p.test && p.test.points);
+    var fromDense = !tst && p.uses_dense && isDense(p);
+    // Fade: the scan's look surface (1 cm, fade and photo positions), loaded from the server the first time
+    var look = VIEW.fade && !VIEW.other && p.has_look;
+    if (look && !p.look) {
+      if (!p.lookLoading) { p.lookLoading = true;
+        call({ action: 'look', id: p.id }).then(function (j) { p.look = j; }).catch(function () { p.has_look = false; toast('The fade view didn’t load. Try again.', true); }).then(function () { p.lookLoading = false; redraw(); }); }
+      return null;
+    }
+    var lpts = look ? p.look.points : null, luv = look ? p.look.overlay : null;
+    var pts = lpts || (tx && tx.points) || (blk && blk.points) || (fromDense && dg) || (tst && dg) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
+    if (!pts.length) return '';
+    if (VIEW.unseen) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
+    // the photo is pinned to the 90 points; on a 2.5 cm grid (19 x 17) its position is filled in between them
+    var uv = p.overlay;
+    var off = (tx && tx.offset_mm) || (!tx && !blk && (fromDense || (tst && dg)) && p.dense_offset) || 0;
+    var own = luv || (tx && tx.overlay) || (!tx && blk && blk.overlay);
+    if (look) { off = 0; if (!luv) uv = null; }
+    if (own && own.length === pts.length) uv = own;
+    else if (own && own.length === 10 && pts.length === 19) { uv = own; off = 0; }
+    if (uv && pts.length === 19 && uv.length === 10) uv = Array.from({ length: 19 }, function (_, i) { return Array.from({ length: 17 }, function (_, j) {
+      var a = i / 2 + off / 50, b = j / 2, i0 = Math.max(0, Math.min(8, Math.floor(a))), j0 = Math.floor(b), i1 = i0 + 1, j1 = Math.min(j0 + 1, 8), fa = a - i0, fb = b - j0;
+      return [0, 1].map(function (c) { return (1 - fa) * ((1 - fb) * uv[i0][j0][c] + fb * uv[i0][j1][c]) + fa * ((1 - fb) * uv[i1][j0][c] + fb * uv[i1][j1][c]); });
+    }); });
+    if (uv && uv.length !== pts.length) uv = null;
+    var ph = VIEW.photo && p.photo_url && uv;
+    return VTPL(look).split('__CTRL__').join(JSON.stringify(pts)).split('__OV__').join('null').split('__CUT__').join('1')
+      .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + anchorJs(p) + '\n}\nfunction distSeg(').split('__PHOTO__').join(ph ? JSON.stringify(p.photo_url) : 'null').split('__UV__').join(ph ? JSON.stringify(uv) : 'null');
+  }
+  function paintView(box, p) {
+    var html = viewHtml(p, function () { paintView(box, p); });
+    if (html === null) { box.innerHTML = '<div class="msg">Loading…</div>'; return; }
+    if (!html) { box.innerHTML = '<div class="msg">No shape for this scan.</div>'; return; }
+    var f = document.createElement('iframe'); f.title = '3D back'; f.setAttribute('srcdoc', html); box.innerHTML = ''; box.appendChild(f);
+  }
+  function facts(p) {
+    return (p.check_result === 'flag' ? '<span class="fl">Flagged: ' + esc((p.check_reasons || []).join(', ')) + '</span> · ' : '') +
+      esc(p.check_unseen_pct) + '% unseen · largest jump ' + esc(p.check_max_jump_cm) + ' cm · ' + esc(String(p.phone_model || '').split(' · ')[0]);
+  }
+  function matchOf(a, b) {
+    var A = gridOf(a), B = gridOf(b); if (!A || !B || !a.anchor || !b.anchor) return null;
+    var r = TSNCompare(sparse(A), sparse(B), b.anchor.x - a.anchor.x, spineH(A, a.anchor.x) - spineH(B, b.anchor.x));
+    return r ? r.score : null;
+  }
+
+  // ---- everything about one scan: the two 3D views, photo, tools, tags ----
+  function scanView(p, other, ss) {
+    var el = document.createElement('div');
+    var otherTitle = other ? (other === ss ? 'Search scan' : 'Earlier search scan') : '';
+    var m = other ? matchOf(p, other) : null;
+    el.innerHTML = '<div class="stage' + (other ? '' : ' one') + '">' +
+      '<section class="pn"><div class="ph"><span class="t">This scan</span><span class="r">' + tstr(p.created_at) + '</span></div><div class="vw" id="vwA"></div><div class="pf">' + facts(p) + '</div></section>' +
+      (other ? '<section class="pn ss"><div class="ph"><span class="t">' + otherTitle + '</span><span class="r">' + tstr(other.created_at) + (m != null ? '<span class="pill">Match ' + m + '%</span>' : '') + '</span></div><div class="vw" id="vwB"></div><div class="pf">' + facts(other) + '</div></section>' : '') +
+      '</div>' +
+      '<div class="below">' +
+      (p.photo_url ? '<div class="photo"><canvas></canvas></div>' : '') +
+      '<div class="side">' +
+      '<div><div class="lbl">Tools</div><div class="tl">' +
+      (p.photo_url ? '<button class="spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button>' : '') +
+      '<button class="t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button><button class="edit">Edit points</button><button class="rawb">Show raw</button>' +
+      (p.dense_tag ? '<button class="usd">' + (p.uses_dense ? 'Stop using new grid' : 'Use new grid') + '</button>' : '') +
+      '<button class="cmpb">Compare to another horse</button></div>' +
+      '<div class="spbar" hidden><span>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span><button class="spn-ok">Save spine</button><button class="spn-x" style="color:var(--mid);font-weight:500">Cancel</button></div>' +
+      '<div class="info"><span class="usdinfo">' + (p.uses_dense ? 'Uses the new grid (' + esc(p.dense_tag) + ')' : p.dense_tag ? '2.5 cm grid: ' + esc(p.dense_tag) : 'No 2.5 cm grid yet') + '</span>' +
+      (p.dense_offset ? ' · grid placed ' + (p.dense_offset / 10) + ' cm from the usual window' : '') + '<br><span class="edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span>' +
+      (p.shape && typeof p.shape.tilted === 'number' ? (p.edit ? ' · ' : '') + 'phone tilted ' + Math.round(p.shape.tilted * 100) + '% of the scan' : '') + '</div></div>' +
+      '<div><div class="lbl">Tags</div><div class="chips">' + TAGS.map(function (t) { return '<button class="chip' + ((p.tags || []).indexOf(t) >= 0 ? ' on' : '') + '">' + esc(t) + '</button>'; }).join('') + '</div><div class="info tagsave"></div></div>' +
+      '</div></div>' +
+      '<div class="xbox rawwrap" hidden><div class="lbl rawinfo"></div><div class="rawbox"></div></div>' +
+      '<div class="xbox cmp" hidden><input placeholder="Compare to… (type a horse name)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
+    var vA = el.querySelector('#vwA'), vB = el.querySelector('#vwB');
+    function redraw() { paintView(vA, p); if (vB) paintView(vB, other); }
     // Show raw: the whole point cloud of the scan before cutting, made in the browser from the raw scan file
     (function () {
-      var b = el.querySelector('.rawb'), box = el.querySelector('.rawbox'), info = el.querySelector('.rawinfo'), cloud = null;
+      var b = el.querySelector('.rawb'), wrap = el.querySelector('.rawwrap'), box = el.querySelector('.rawbox'), info = el.querySelector('.rawinfo'), cloud = null;
       b.onclick = function () {
-        if (!box.hidden) { box.hidden = true; b.textContent = 'Show raw'; return; }
-        if (cloud) { box.hidden = false; b.textContent = 'Hide raw'; TSN_drawRaw(box, cloud); return; }
+        if (!wrap.hidden) { wrap.hidden = true; box.innerHTML = ''; b.textContent = 'Show raw'; b.classList.remove('on'); return; }
+        wrap.hidden = false; b.classList.add('on'); b.textContent = 'Hide raw';
+        if (cloud) { TSN_drawRaw(box, cloud); return; }
         b.disabled = true; info.textContent = 'Loading the raw scan…';
         call({ action: 'raw_url', id: p.id }).then(function (j) {
           if (!j.url) throw 'none';
           return fetch(j.url).then(function (r) { if (!r.ok) throw 'none'; return r.arrayBuffer(); });
-        }).then(function (buf) {
-          info.textContent = 'Building the point cloud…';
-          return TSN_RAW(buf, p.dense_mode === 'depth');
-        }).then(function (c) {
-          cloud = c; box.hidden = false; b.textContent = 'Hide raw';
-          info.textContent = (p.dense_mode === 'depth' ? 'Depth only' : 'Levelled with the motion sensor') + ', the same way the phone processed it. Nothing cut, nothing smoothed.';
-          TSN_drawRaw(box, cloud);
-        }).catch(function (e) { info.textContent = e === 'none' ? 'No raw scan file for this scan.' : 'Couldn\u2019t build the point cloud.'; })
+        }).then(function (buf) { info.textContent = 'Building the point cloud…'; return TSN_RAW(buf, p.dense_mode === 'depth'); })
+          .then(function (c) {
+            cloud = c; info.textContent = (p.dense_mode === 'depth' ? 'Depth only' : 'Levelled with the motion sensor') + ', the same way the phone processed it. Nothing cut, nothing smoothed.';
+            TSN_drawRaw(box, cloud);
+          }).catch(function (e) { info.textContent = e === 'none' ? 'No raw scan file for this scan.' : 'Couldn’t build the point cloud.'; })
           .then(function () { b.disabled = false; });
       };
     })();
-    var back = el.querySelector('.back'), tog = el.querySelector('.tog:not(.tst):not(.ph):not(.tx):not(.d90):not(.fd) input'), ph = el.querySelector('.ph input'), fd = el.querySelector('.fd input');
     var phImg = null, spEdit = null;
     function drawPhoto() {
       var c = el.querySelector('.photo canvas'); if (!c) return;
       if (phImg) return paintPhoto();
-      var im = new Image();
-      im.onload = function () { phImg = im; paintPhoto(); };
-      im.src = p.photo_url;
+      var im = new Image(); im.onload = function () { phImg = im; paintPhoto(); }; im.src = p.photo_url;
     }
     function paintPhoto() {
       var c = el.querySelector('.photo canvas'), im = phImg; if (!c || !im) return;
-      (function () {
-        var w = 960, h = Math.round(960 * im.height / im.width); c.width = w; c.height = h;
-        var g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h);
-        var ov = p.overlay || [], sp = (p.shape && p.shape.points) || [];
-        g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,0.85)';
-        ov.forEach(function (cut) { g.beginPath(); cut.forEach(function (q, k) { if (k) g.lineTo(q[0] * w, q[1] * h); else g.moveTo(q[0] * w, q[1] * h); }); g.stroke(); });
-        ov.forEach(function (cut, i) { cut.forEach(function (q, j) { var unseen = sp[i] && sp[i][j] && sp[i][j][3] === 0;
-          g.beginPath(); g.arc(q[0] * w, q[1] * h, unseen ? 6 : 4, 0, 6.2832); g.fillStyle = unseen ? '#e5322d' : '#7acec4'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); }); });
-        if (p.anchor && p.anchor.u >= 0) { var ax = p.anchor.u * w, ay = p.anchor.v * h; g.beginPath(); g.arc(ax, ay, 11, 0, 6.2832); g.lineWidth = 4; g.strokeStyle = '#fa953d'; g.stroke();
-          g.font = 'bold 22px -apple-system,Arial'; g.fillStyle = '#fa953d'; g.fillText('T13–15', ax + 15, ay + 7); }
-        // Spine line marked by hand (pink): M = mane end, T = tail end
-        var sl = spEdit || p.spine;
-        if (sl) {
-          g.beginPath(); g.moveTo(sl[0][0] * w, sl[0][1] * h); g.lineTo(sl[1][0] * w, sl[1][1] * h);
-          g.lineWidth = spEdit ? 4 : 3; g.strokeStyle = '#ff4fd8'; g.setLineDash(spEdit ? [] : [10, 6]); g.stroke(); g.setLineDash([]);
-          if (spEdit) sl.forEach(function (q, k) { g.beginPath(); g.arc(q[0] * w, q[1] * h, 16, 0, 6.2832); g.fillStyle = 'rgba(255,79,216,0.35)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ff4fd8'; g.stroke();
-            g.font = 'bold 18px -apple-system,Arial'; g.fillStyle = '#fff'; g.fillText(k ? 'T' : 'M', q[0] * w - 6, q[1] * h + 6); });
-        }
-      })();
+      var w = 960, h = Math.round(960 * im.height / im.width); c.width = w; c.height = h;
+      var g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h);
+      var ov = p.overlay || [], sp = (p.shape && p.shape.points) || [];
+      g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,0.85)';
+      ov.forEach(function (cut) { g.beginPath(); cut.forEach(function (q, k) { if (k) g.lineTo(q[0] * w, q[1] * h); else g.moveTo(q[0] * w, q[1] * h); }); g.stroke(); });
+      ov.forEach(function (cut, i) { cut.forEach(function (q, j) { var unseen = sp[i] && sp[i][j] && sp[i][j][3] === 0;
+        g.beginPath(); g.arc(q[0] * w, q[1] * h, unseen ? 6 : 4, 0, 6.2832); g.fillStyle = unseen ? '#e5322d' : '#7acec4'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); }); });
+      if (p.anchor && p.anchor.u >= 0) { var ax = p.anchor.u * w, ay = p.anchor.v * h; g.beginPath(); g.arc(ax, ay, 11, 0, 6.2832); g.lineWidth = 4; g.strokeStyle = '#fa953d'; g.stroke();
+        g.font = 'bold 22px -apple-system,Arial'; g.fillStyle = '#fa953d'; g.fillText('T13–15', ax + 15, ay + 7); }
+      var sl = spEdit || p.spine;
+      if (sl) {
+        g.beginPath(); g.moveTo(sl[0][0] * w, sl[0][1] * h); g.lineTo(sl[1][0] * w, sl[1][1] * h);
+        g.lineWidth = spEdit ? 4 : 3; g.strokeStyle = '#ff4fd8'; g.setLineDash(spEdit ? [] : [10, 6]); g.stroke(); g.setLineDash([]);
+        if (spEdit) sl.forEach(function (q, k) { g.beginPath(); g.arc(q[0] * w, q[1] * h, 16, 0, 6.2832); g.fillStyle = 'rgba(255,79,216,0.35)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ff4fd8'; g.stroke();
+          g.font = 'bold 18px -apple-system,Arial'; g.fillStyle = '#fff'; g.fillText(k ? 'T' : 'M', q[0] * w - 6, q[1] * h + 6); });
+      }
     }
     // Mark spine: two points on the photo, saved as a 'spine' label ([[u, v], [u, v]] from 0 to 1, mane end first)
     (function () {
       var bt = el.querySelector('.spn'); if (!bt) return;
-      var ok = el.querySelector('.spn-ok'), cx = el.querySelector('.spn-x'), help = el.querySelector('.spn-help'), c = el.querySelector('.photo canvas'), drag = -1;
-      var ui = function (on) { bt.hidden = on; ok.hidden = !on; cx.hidden = !on; help.hidden = !on; el.querySelector('.photo').classList.toggle('marking', on); c.style.touchAction = on ? 'none' : ''; };
+      var bar = el.querySelector('.spbar'), ok = el.querySelector('.spn-ok'), cx = el.querySelector('.spn-x'), c = el.querySelector('.photo canvas'), drag = -1;
+      var ui = function (on) { bar.hidden = !on; bt.classList.toggle('on', on); el.querySelector('.photo').classList.toggle('marking', on); c.style.touchAction = on ? 'none' : ''; };
       bt.onclick = function () {
+        if (spEdit) return;
         var ov = p.overlay || [], mid = ov[0] ? Math.floor(ov[0].length / 2) : 0;
-        // start from the saved line, else from the app's own spine (middle point of the first and last cut), else the middle of the photo
         spEdit = p.spine ? [p.spine[0].slice(), p.spine[1].slice()] : ov.length > 1 ? [ov[0][mid].slice(0, 2), ov[ov.length - 1][mid].slice(0, 2)] : [[0.5, 0.2], [0.5, 0.8]];
-        // keep both points inside the photo, so they can always be grabbed
         spEdit = spEdit.map(function (q) { return [Math.min(0.97, Math.max(0.03, q[0])), Math.min(0.97, Math.max(0.03, q[1]))]; });
         ui(true); paintPhoto();
       };
@@ -418,7 +610,7 @@ button:disabled{opacity:.6}
         var sp = spEdit.map(function (q) { return [Math.round(q[0] * 10000) / 10000, Math.round(q[1] * 10000) / 10000]; });
         ok.disabled = true;
         call({ action: 'label', id: p.id, kind: 'spine', spine: sp }).then(function () { p.spine = sp; spEdit = null; ui(false); bt.textContent = 'Move spine'; paintPhoto(); })
-          .catch(function () { aerr('The spine line could not be saved. Try again.'); }).then(function () { ok.disabled = false; });
+          .catch(function (e) { fail(e, 'The spine line wasn’t saved. Try again.'); }).then(function () { ok.disabled = false; });
       };
       var pos = function (e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
       c.addEventListener('pointerdown', function (e) {
@@ -431,12 +623,11 @@ button:disabled{opacity:.6}
       c.addEventListener('pointermove', function (e) { if (drag < 0 || !spEdit) return; var q = pos(e); spEdit[drag] = [Math.min(1, Math.max(0, q[0])), Math.min(1, Math.max(0, q[1]))]; paintPhoto(); });
       c.addEventListener('pointerup', function () { drag = -1; });
     })();
-    var aerr = function (m) { $('aerr').textContent = m; $('aerr').hidden = false; };
     el.querySelector('.t18').onclick = function () {
       var g = (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
       TSNEdit({ mode: 't18', grid: g, anchorX: p.anchor ? p.anchor.x : null, onSave: function (x) {
         var a = { u: -1, v: -1, i: Math.round(x / 5), j: 4, x: x };
-        return call({ action: 'label', id: p.id, kind: 'anchor', anchor: a }).then(function () { p.anchor = a; el.querySelector('.t18').textContent = 'Move T13–15'; draw(); });
+        return call({ action: 'label', id: p.id, kind: 'anchor', anchor: a }).then(function () { p.anchor = a; el.querySelector('.t18').textContent = 'Move T13–15'; redraw(); });
       } });
     };
     // a tag saves as soon as it is clicked (approve / reject also saves the tags that are on)
@@ -444,7 +635,7 @@ button:disabled{opacity:.6}
       c.classList.toggle('on');
       var info = el.querySelector('.tagsave'), tags = [].map.call(el.querySelectorAll('.chip.on'), function (x) { return x.textContent; });
       info.textContent = 'Saving…';
-      call({ action: 'tags', id: p.id, tags: tags }).then(function () { p.tags = tags; info.textContent = tags.indexOf('Not a horse') >= 0 ? 'Tags saved. This scan won\u2019t show here again, and is left out of the backup.' : 'Tags saved'; })
+      call({ action: 'tags', id: p.id, tags: tags }).then(function () { p.tags = tags; info.textContent = tags.indexOf('Not a horse') >= 0 ? 'Tags saved. This scan won’t show here again, and is left out of the backup.' : 'Tags saved'; })
         .catch(function () { c.classList.toggle('on'); info.textContent = 'Not saved, try again'; });
     }; });
     el.querySelector('.edit').onclick = function () {
@@ -452,65 +643,10 @@ button:disabled{opacity:.6}
         onSave: function (pts, edited, name) {
           return call({ action: 'label', id: p.id, kind: 'edit', points: pts, edited: edited, name: name }).then(function () {
             p.edit = { points: pts, edited: edited, action: name }; if (ACTIONS.indexOf(name) < 0) ACTIONS.push(name);
-            el.querySelector('.edinfo').textContent = 'Edited: ' + name; draw();
+            el.querySelector('.edinfo').textContent = 'Edited: ' + name; redraw();
           });
         } });
     };
-    var ci = el.querySelector('.cmp input'), cdl = el.querySelector('.cmp datalist'), cmpMap = {};
-    // On opening the list, compare this scan with every approved scan: each line reads "Name – 72%", best first
-    ci.addEventListener('focus', function () { ci.value = ''; approvedList().then(function (L) {
-      cdl.innerHTML = ''; cmpMap = {};
-      if (!p.anchor) return;
-      var A = gridOf(p), rows = [];
-      if (!A) return;
-      L.forEach(function (q) {
-        if (q.id === p.id || !q.anchor) return;
-        var B = gridOf(q); if (!B) return;
-        var dz = spineH(A, p.anchor.x) - spineH(B, q.anchor.x), r = TSNCompare(sparse(A), sparse(B), q.anchor.x - p.anchor.x, dz);
-        rows.push({ q: q, score: r ? r.score : -1 });
-      });
-      rows.sort(function (x, y) { return y.score - x.score; });
-      rows.forEach(function (o) {
-        var label = ((o.q.horse && o.q.horse.name) || 'Horse') + ' – ' + (o.score < 0 ? 'can’t compare' : o.score + '%');
-        if (cmpMap[label]) return; cmpMap[label] = o.q;
-        var opt = document.createElement('option'); opt.value = label; cdl.appendChild(opt);
-      });
-    }); });
-    ci.addEventListener('change', function () { var q = cmpMap[ci.value]; if (q) drawCompare(p, q, el.querySelector('.cmpview')); });
-    function draw() {
-      var tst = el.querySelector('.tst input');
-      var tx = el.querySelector('.tx input:checked');
-      var d90 = el.querySelector('.d90 input');
-      // "90 points from 2.5 cm grid" and a scan that uses the new grid: same 90 points, but the lines come from the 2.5 cm grid (cut lines sit on every other cut = the 90-point cuts)
-      var fromDense = (d90 && d90.checked) || (!(tst && tst.checked) && p.uses_dense && isDense(p));
-      // switched to the best-covered blanket: lines from the blanket's own 2.5 cm grid (and its photo positions)
-      // (every view of the scan: normal, "2.5 cm grid" and "90 points from 2.5 cm grid", since its 2.5 cm grid is now the blanket's)
-      var blk = blanketOf(p);
-      var dg = blk ? blk.points : (p.test && p.test.points);
-      var pts = (tx && p.extra[+tx.dataset.i].points) || (blk && blk.points) || (fromDense && dg) || (tst && tst.checked && dg) || (p.edit && p.edit.points) || (p.shape && p.shape.points) || [];
-      if (d90 && d90.checked && !tx) pts = cullLike90(pts);
-      if (tog.checked) pts = pts.map(function (r) { return r.map(function (q) { return q[3] === 0 ? [q[0], q[1], q[2], 2] : q; }); });
-      // the photo is pinned to the 90 points; on a 2.5 cm grid (19 x 17) its position is filled in between them
-      var uv = p.overlay;
-      // a test build that sits further along (offset_mm from the usual window) takes the photo positions from there, extended past the end cuts
-      // the scan's own 2.5 cm grid (v2) may sit away from the usual window: shift the photo positions with it
-      var off = (tx && p.extra[+tx.dataset.i].offset_mm) || (!tx && !blk && (fromDense || (tst && tst.checked)) && p.dense_offset) || 0;
-      // a test build with its own photo positions (projected through the camera from the raw scan) uses those as they are
-      var own = (tx && p.extra[+tx.dataset.i].overlay) || (!tx && blk && blk.overlay);
-      if (own && own.length === pts.length) uv = own;
-      else if (own && own.length === 10 && pts.length === 19) { uv = own; off = 0; } // own photo positions for the 90 points, filled in between
-      if (uv && pts.length === 19 && uv.length === 10) uv = Array.from({ length: 19 }, function (_, i) { return Array.from({ length: 17 }, function (_, j) {
-        var a = i / 2 + off / 50, b = j / 2, i0 = Math.max(0, Math.min(8, Math.floor(a))), j0 = Math.floor(b), i1 = i0 + 1, j1 = Math.min(j0 + 1, 8), fa = a - i0, fb = b - j0;
-        return [0, 1].map(function (c) { return (1 - fa) * ((1 - fb) * uv[i0][j0][c] + fb * uv[i0][j1][c]) + fa * ((1 - fb) * uv[i1][j0][c] + fb * uv[i1][j1][c]); });
-      }); });
-      var html = VTPL(fd && fd.checked).split('__CTRL__').join(JSON.stringify(pts)).split('__OV__').join('null').split('__CUT__').join('1')
-        .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + anchorJs(p) + '\n}\nfunction distSeg(').split('__PHOTO__').join(ph && ph.checked ? JSON.stringify(p.photo_url) : 'null').split('__UV__').join(ph && ph.checked ? JSON.stringify(uv) : 'null');
-      var f = document.createElement('iframe'); f.title = 'Back shape'; f.setAttribute('srcdoc', html); back.innerHTML = ''; back.appendChild(f);
-    }
-    tog.onchange = draw; if (ph) ph.onchange = draw; if (fd) fd.onchange = draw;
-    // 2.5 cm grid / 90 points from it / trimmed tests: one view at a time
-    var views = el.querySelectorAll('.tst input, .d90 input, .tx input');
-    views.forEach(function (c) { c.onchange = function () { if (c.checked) views.forEach(function (o) { if (o !== c) o.checked = false; }); draw(); }; });
     // Use new grid: the scan's 90 points become those of its 2.5 cm grid (saved as a review edit; undo removes it)
     (function () {
       var bt = el.querySelector('.usd'); if (!bt) return;
@@ -519,166 +655,151 @@ button:disabled{opacity:.6}
         call({ action: p.uses_dense ? 'unuse_dense' : 'use_dense', id: p.id }).then(function (j) {
           p.uses_dense = !p.uses_dense; p.edit = j.edit || null; if (j.anchor) p.anchor = j.anchor;
           bt.textContent = p.uses_dense ? 'Stop using new grid' : 'Use new grid';
-          el.querySelector('.usdinfo').textContent = p.uses_dense ? 'Uses the new grid (' + p.dense_tag + ')' : '';
+          el.querySelector('.usdinfo').textContent = p.uses_dense ? 'Uses the new grid (' + p.dense_tag + ')' : '2.5 cm grid: ' + p.dense_tag;
           el.querySelector('.edinfo').textContent = p.edit ? 'Edited: ' + p.edit.action : '';
-          draw();
-        }).catch(function () { aerr('Could not save. Try again.'); }).then(function () { bt.disabled = false; });
+          redraw();
+        }).catch(function (e) { fail(e, 'That didn’t save. Try again.'); }).then(function () { bt.disabled = false; });
       };
     })();
-    // trimmed versions: one at a time
-    if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); drawPhoto(); draw(); } }, { rootMargin: '300px' }); io.observe(back); } else { drawPhoto(); draw(); }
-    function act(action) {
-      var bs = el.querySelectorAll('.row button'); bs.forEach(function (b) { b.disabled = true; });
-      call({ action: action, id: p.id, tags: [].map.call(el.querySelectorAll('.chip.on'), function (c) { return c.textContent; }) }).then(function () {
-        if (found) { ({ horse: reopenHorse, approved: browseApproved, rejected: browseRejected, pending_saddle: browsePS, approved_saddle: browseAS, rejected_saddle: browseRS, v3_loss: browseV3L }[lastView] || findHorse)(); call({}).then(function (j) { data = j; render(); }).catch(function () {}); return; }
-        data.pending = data.pending.filter(function (x) { return x.id !== p.id; });
-        data.stats.waiting--; if (p.check_result === 'flag') data.stats.waiting_flagged--;
-        render();
-        // fresh numbers from the server (a horse already in saddle search must not be counted twice)
-        call({}).then(function (j) { data.stats = j.stats; render(); }).catch(function () {});
-      }).catch(function (e) { bs.forEach(function (b) { b.disabled = false; }); if (e === 'signin') showSignin('Please sign in again.'); else { $('aerr').textContent = 'That didn’t save. Try again.'; $('aerr').hidden = false; } });
-    }
-    var yes = el.querySelector('.yes'), no = el.querySelector('.no');
-    if (yes) yes.onclick = function () { act('approve'); };
-    if (no) no.onclick = function () { act(no.classList.contains('un') ? 'unapprove' : 'reject'); };
-    var nnb = el.querySelector('.nn'), bq = el.querySelector('.back2q');
-    if (nnb) nnb.onclick = function () { act('not_needed'); };
-    if (bq) bq.onclick = function () { act('unapprove'); };
-    // drawn by the horse view: the horse's search scan pinned next to this one
-    el.__compare = function (q) { drawCompare(p, q, el.querySelector('.cmpview')); };
-    return el;
-  }
-  var lastView = 'find';
-  function browseApproved() { lastView = 'approved'; showScans({ action: 'approved' }, 'No approved scans yet.', $('browse')); }
-  function browseRejected() { lastView = 'rejected'; showScans({ action: 'rejected' }, 'No rejected scans.', $('browse-rej')); }
-  function browsePS() { lastView = 'pending_saddle'; showScans({ action: 'pending_saddle' }, 'No unapproved scans of horses with a saddle.', $('browse-ps')); }
-  function browseAS() { lastView = 'approved_saddle'; showScans({ action: 'approved_saddle' }, 'No approved scans of horses with a saddle.', $('browse-as')); }
-  function browseRS() { lastView = 'rejected_saddle'; showScans({ action: 'rejected_saddle' }, 'No rejected scans of horses with a saddle.', $('browse-rs')); }
-  function browseV3L() { lastView = 'v3_loss'; showScans({ action: 'v3_loss' }, 'No scans in this list.', $('browse-v3l')); }
-  function findHorse() {
-    var q = $('q').value.trim(); if (!q) return;
-    lastView = 'find'; showScans({ action: 'find', q: q }, 'No scans found for “' + q + '”.', $('find'));
-  }
-  function showScans(req, emptyMsg, btn) {
-    $('fmsg').hidden = true; btn.disabled = true;
-    call(req).then(function (j) {
-      $('found').innerHTML = ''; $('rest').hidden = true;
-      var LBL = { approved: 'approved scans', rejected: 'rejected scans', pending_saddle: 'unapproved scans of horses with a saddle', approved_saddle: 'approved scans of horses with a saddle', rejected_saddle: 'rejected scans of horses with a saddle', v3_loss: 'scans that show fewer squares with v3, most lost first' };
-      if (LBL[req.action] && j.scans.length) { $('fmsg').textContent = j.scans.length + ' ' + LBL[req.action] + (req.action === 'v3_loss' ? '.' : ', newest first.'); $('fmsg').hidden = false; }
-      if (!j.scans.length) { $('fmsg').textContent = emptyMsg; $('fmsg').hidden = false; }
-      j.scans.forEach(function (p) { $('found').appendChild(card(p, true)); });
-    }).catch(function (e) { if (e === 'signin') showSignin('Please sign in again.'); else { $('fmsg').textContent = 'Search didn’t work. Try again.'; $('fmsg').hidden = false; } })
-      .then(function () { btn.disabled = false; });
+    // Compare to another horse: every approved scan, best match first
+    (function () {
+      var cb = el.querySelector('.cmpb'), wrap = el.querySelector('.cmp'), ci = wrap.querySelector('input'), cdl = wrap.querySelector('datalist'), cmpMap = {};
+      cb.onclick = function () { var show = wrap.hidden; wrap.hidden = !show; cb.classList.toggle('on', show); if (show) ci.focus(); else wrap.querySelector('.cmpview').innerHTML = ''; };
+      ci.addEventListener('focus', function () { ci.value = ''; approvedList().then(function (L) {
+        cdl.innerHTML = ''; cmpMap = {};
+        if (!p.anchor) return;
+        var A = gridOf(p), rows = [];
+        if (!A) return;
+        L.forEach(function (q) {
+          if (q.id === p.id || !q.anchor) return;
+          var B = gridOf(q); if (!B) return;
+          var r = TSNCompare(sparse(A), sparse(B), q.anchor.x - p.anchor.x, spineH(A, p.anchor.x) - spineH(B, q.anchor.x));
+          rows.push({ q: q, score: r ? r.score : -1 });
+        });
+        rows.sort(function (x, y) { return y.score - x.score; });
+        rows.forEach(function (o) {
+          var label = ((o.q.horse && o.q.horse.name) || 'Horse') + ' – ' + (o.score < 0 ? 'can’t compare' : o.score + '%');
+          if (cmpMap[label]) return; cmpMap[label] = o.q;
+          var opt = document.createElement('option'); opt.value = label; cdl.appendChild(opt);
+        });
+      }); });
+      ci.addEventListener('change', function () { var q = cmpMap[ci.value]; if (q) drawCompare(p, q, wrap.querySelector('.cmpview')); });
+    })();
+    redraw(); drawPhoto();
+    return { el: el, p: p, redraw: redraw };
   }
 
-  // ---- Review by horse: horses first; a horse needs one good approved scan (its saddle search scan) ----
-  var HORSES = null, hFilter = 'need', curHorse = null, curIdx = 0;
-  function needs(h) { return !h.approved && h.waiting > 0; }
-  function coveredWaiting(h) { return h.approved && h.waiting > 0; }
-  function dstr(t) { return t ? new Date(t).toLocaleDateString() : ''; }
-  function horseList(btn) {
-    lastView = 'horses'; curHorse = null; $('fmsg').hidden = true; if (btn) btn.disabled = true;
-    call({ action: 'horses' }).then(function (j) { HORSES = j.horses; drawHorseList(); })
-      .catch(function (e) { if (e === 'signin') showSignin('Please sign in again.'); else { $('fmsg').textContent = 'The horse list didn’t load. Try again.'; $('fmsg').hidden = false; } })
-      .then(function () { if (btn) btn.disabled = false; });
+  // ---- bottom bar: the decision on the scan you're on ----
+  function drawDec(p) {
+    var D = $('dec'), w = isWaiting(p);
+    D.innerHTML = '<div class="keys"><span><kbd>←</kbd> <kbd>→</kbd> scans</span>' + (w ? '<span><kbd>A</kbd> approve</span><span><kbd>R</kbd> reject</span><span><kbd>N</kbd> not needed</span>' : '') + '<span><kbd>Space</kbd> next horse</span></div><div class="acts">' +
+      (w ? '<button class="btn q" data-a="not_needed">Not needed</button><button class="btn q red" data-a="reject">Reject</button><button class="btn" data-a="approve">Approve</button>'
+        : p.approved ? '<button class="btn q red" data-a="unapprove">Un-approve</button>'
+        : (p.review_status === 'not_needed' ? '<button class="btn q" data-a="unapprove">Back to waiting</button>' : '') + '<button class="btn" data-a="approve">Approve</button>') + '</div>';
+    D.hidden = MODE !== 'review';
+    [].forEach.call(D.querySelectorAll('[data-a]'), function (b) { b.onclick = function () { decide(b.dataset.a); }; });
   }
-  function drawHorseList() {
-    var H = HORSES || [], f = $('found'); f.innerHTML = ''; $('rest').hidden = true;
-    var cov = H.filter(function (h) { return h.approved; }).length, sad = H.filter(function (h) { return h.saddle; }), sadCov = sad.filter(function (h) { return h.approved; }).length;
-    var groups = { need: H.filter(needs), covered: H.filter(coveredWaiting), none: H.filter(function (h) { return !h.approved && !h.waiting; }), all: H };
-    var LB = { need: 'Needs a search scan', covered: 'Has one, scans still waiting', none: 'No usable scan', all: 'All horses' };
-    var top = document.createElement('div'); top.className = 'box';
-    top.innerHTML = '<div class="stat" style="display:block"><b>' + cov + ' of ' + H.length + '</b> horses have a search scan · with a saddle: <b>' + sadCov + ' of ' + sad.length + '</b></div>' +
-      '<div class="hfilt">' + Object.keys(LB).map(function (k) { return '<button class="small' + (k === hFilter ? ' on' : '') + '" data-f="' + k + '">' + LB[k] + ' (' + groups[k].length + ')</button>'; }).join('') + '</div>';
-    f.appendChild(top);
-    top.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { hFilter = b.dataset.f; drawHorseList(); }; });
-    var L = groups[hFilter].slice().sort(function (a, b) { return (b.saddle - a.saddle) || (b.waiting - a.waiting) || String(b.latest_at).localeCompare(String(a.latest_at)); });
-    var box = document.createElement('div'); box.className = 'hlist'; f.appendChild(box);
-    if (!L.length) box.innerHTML = '<p class="empty">No horses here.</p>';
-    L.forEach(function (h) {
-      var r = document.createElement('button'); r.className = 'hrow';
-      var st = h.approved ? '<span class="ok">Search scan ✓</span> ' + dstr(h.approved_at) : 'No search scan';
-      var bits = [h.waiting ? h.waiting + ' waiting' + (h.flagged ? ' (' + h.flagged + ' flagged)' : '') : '', h.not_needed ? h.not_needed + ' not needed' : '', h.rejected ? h.rejected + ' rejected' : ''].filter(Boolean).join(' · ');
-      r.innerHTML = (h.thumb ? '<img loading="lazy" alt="" src="' + esc(h.thumb) + '">' : '<span class="noimg"></span>') +
-        '<span><span class="nm">' + esc(h.name || 'Horse') + '</span> <span class="st">' + esc(h.breed || '') + (h.saddle ? ' · saddle' : ' · no saddle') + '</span><br><span class="st">' + st + (bits ? ' · ' + esc(bits) : '') + '</span></span>';
-      r.onclick = function () { openHorse(h.id, null); };
-      box.appendChild(r);
-    });
-    window.scrollTo(0, $('found').offsetTop - 10);
-  }
-  function stLabel(q) { return q.approved ? ['appr', 'Approved'] : q.review_status === 'rejected' ? ['rej', 'Rejected'] : q.review_status === 'not_needed' ? ['nn', 'Not needed'] : ['wait', 'Waiting']; }
-  function openHorse(id, keepIdx) {
-    lastView = 'horse'; $('fmsg').hidden = true;
-    call({ action: 'horse', id: id }).then(function (j) {
-      curHorse = j;
-      var S2 = j.scans;
-      // start on the first waiting scan, else the newest
-      var first = S2.findIndex(function (q) { return !q.approved && !q.review_status && !q.is_test; });
-      curIdx = keepIdx != null ? Math.min(keepIdx, S2.length - 1) : (first >= 0 ? first : 0);
-      drawHorse();
-    }).catch(function (e) { if (e === 'signin') showSignin('Please sign in again.'); else { $('fmsg').textContent = 'That horse didn’t load. Try again.'; $('fmsg').hidden = false; } });
-  }
-  function reopenHorse() { if (curHorse) { openHorse(curHorse.horse.id, curIdx); HORSES = null; } }
-  function searchScan() { return curHorse && curHorse.scans.filter(function (q) { return q.approved; })[0]; }
-  function drawHorse() {
-    var j = curHorse, h = j.horse || {}, S2 = j.scans, f = $('found'); f.innerHTML = ''; $('rest').hidden = true;
-    var ss = searchScan(), waiting = S2.filter(function (q) { return !q.approved && !q.review_status && !q.is_test; });
-    var head = document.createElement('div'); head.className = 'box';
-    head.innerHTML = '<div class="row" style="margin-top:0"><button class="ghost small hback">← All horses</button></div>' +
-      '<h3 style="margin:8px 0 2px">' + esc(h.name || 'Horse') + '</h3><div class="meta">' + esc([h.breed, h.height_cm ? h.height_cm + ' cm' : '', h.year_of_birth ? 'born ' + h.year_of_birth : ''].filter(Boolean).join(' · ')) +
-      ' · Saddles: ' + esc((S2[0] && S2[0].saddles.length) ? S2[0].saddles.join('; ') : 'none yet') + '</div>' +
-      '<div class="meta" style="margin-top:4px;color:#111"><b>' + (ss ? 'Search scan: ' + dstr(ss.created_at) : 'No search scan yet') + '</b>' + (waiting.length ? ' · ' + waiting.length + ' waiting' : '') + '</div>' +
-      (ss && waiting.length ? '<div class="row"><button class="ghost small allnn">Mark the ' + waiting.length + ' waiting scan' + (waiting.length > 1 ? 's' : '') + ' as not needed</button></div>' : '') +
-      '<div class="strip">' + S2.map(function (q, i) { var l = stLabel(q); return '<button class="sth' + (i === curIdx ? ' on' : '') + '" data-i="' + i + '">' + (q.photo_url ? '<img loading="lazy" alt="" src="' + esc(q.photo_url) + '">' : '<span class="noimg"></span>') + '<div class="d">' + dstr(q.created_at) + (q.is_test ? ' · test' : '') + '</div><div class="s ' + l[0] + '">' + l[1] + (q.check_result === 'flag' && !q.approved ? ' · flagged' : '') + '</div></button>'; }).join('') + '</div>' +
-      '<div class="hkeys">← → switch scan · A approve · R reject · N not needed</div>';
-    f.appendChild(head);
-    head.querySelector('.hback').onclick = function () { if (HORSES) drawHorseList(); else horseList(null); };
-    head.querySelectorAll('.sth').forEach(function (b) { b.onclick = function () { curIdx = +b.dataset.i; drawHorse(); }; });
-    var an = head.querySelector('.allnn');
-    if (an) an.onclick = function () { an.disabled = true; call({ action: 'not_needed', ids: waiting.map(function (q) { return q.id; }) }).then(function () { HORSES = null; reopenHorse(); }).catch(function () { an.disabled = false; $('aerr').textContent = 'That didn’t save. Try again.'; $('aerr').hidden = false; }); };
-    var q = S2[curIdx]; if (!q) return;
-    var c = card(q, true); f.appendChild(c);
-    // the horse's search scan, lined up with this one, right away
-    if (ss && ss.id !== q.id) c.__compare(ss);
-    var on = head.querySelector('.sth.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  function decide(a) {
+    if (!CUR) return;
+    var p = CUR.p, wasWaiting = isWaiting(p), hid = curHorse.horse.id, name = curHorse.horse.name || 'This horse';
+    var bs = $('dec').querySelectorAll('button'); [].forEach.call(bs, function (b) { b.disabled = true; });
+    var body = { action: a, id: p.id };
+    if (a === 'approve' || a === 'reject') body.tags = p.tags || [];
+    call(body).then(function () {
+      APPROVED = null;
+      return call({ action: 'horse', id: hid }).then(function (j) {
+        curHorse = j;
+        var left = j.scans.findIndex(isWaiting);
+        loadHorses().catch(function () {});
+        if (left >= 0) { curIdx = left; drawHorse(); return; }
+        if (wasWaiting) { toast(name + ' is done.'); nextHorse(false); return; }
+        curIdx = Math.max(0, j.scans.findIndex(function (q) { return q.id === p.id; })); drawHorse();
+      });
+    }).catch(function (e) { [].forEach.call(bs, function (b) { b.disabled = false; }); fail(e, 'That didn’t save. Try again.'); });
   }
   document.addEventListener('keydown', function (e) {
-    if (lastView !== 'horse' || !curHorse || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (MODE !== 'review' || !curHorse || e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-    var n = curHorse.scans.length, k = e.key.toLowerCase(), c = $('found').querySelector('.hcard');
+    if (document.querySelector('.ed-wrap')) return;
+    var n = curHorse.scans.length, k = e.key.toLowerCase(), D = $('dec');
+    var hit = function (a) { var b = D.querySelector('[data-a="' + a + '"]'); if (b && !b.disabled) b.click(); };
     if (e.key === 'ArrowRight' && curIdx < n - 1) { curIdx++; drawHorse(); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' && curIdx > 0) { curIdx--; drawHorse(); e.preventDefault(); }
-    else if (c && k === 'a') { var y = c.querySelector('.yes'); if (y && !y.disabled) y.click(); }
-    else if (c && k === 'r') { var r = c.querySelector('.no:not(.un)'); if (r && !r.disabled) r.click(); }
-    else if (c && k === 'n') { var m = c.querySelector('.nn'); if (m && !m.disabled) m.click(); }
+    else if (e.key === ' ') { e.preventDefault(); nextHorse(false); }
+    else if (k === 'a') hit('approve');
+    else if (k === 'r') hit('reject');
+    else if (k === 'n') hit('not_needed');
   });
-  $('byhorse').onclick = function () { horseList($('byhorse')); };
-  $('find').onclick = findHorse;
-  $('browse').onclick = browseApproved;
-  $('browse-rej').onclick = browseRejected;
-  $('browse-ps').onclick = browsePS;
-  $('browse-as').onclick = browseAS;
-  $('browse-rs').onclick = browseRS;
-  $('browse-v3l').onclick = browseV3L;
-  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') findHorse(); });
-  // Arrow down: jump to the next horse card, with the bottom of the screen just under its "Use new grid" button
-  // (the card's end if it has no such button); not while typing
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowDown' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-    var cards = document.querySelectorAll('.hcard');
-    for (var i = 0; i < cards.length; i++) {
-      var c = cards[i]; if (!c.offsetParent) continue;
-      var b = c.querySelector('.usd'); if (!b || !b.offsetParent) b = c;
-      var gap = b.getBoundingClientRect().bottom + 12 - window.innerHeight;
-      if (gap > 5) { e.preventDefault(); window.scrollBy(0, gap); return; }
-    }
-  });
+
+  // ---- Horses mode ----
+  var HF = 'all';
+  function drawHorses() {
+    var H = HORSES || [], q = $('q').value.trim().toLowerCase();
+    var F = { all: ['All', function () { return true; }], none: ['No search scan', function (h) { return !h.approved; }], has: ['Has a search scan', function (h) { return h.approved; }], sad: ['With a saddle', function (h) { return h.saddle; }] };
+    $('hf').innerHTML = Object.keys(F).map(function (k) { return '<button data-f="' + k + '" class="' + (k === HF ? 'on' : '') + '">' + F[k][0] + ' ' + H.filter(F[k][1]).length + '</button>'; }).join('');
+    [].forEach.call($('hf').children, function (b) { b.onclick = function () { HF = b.dataset.f; drawHorses(); }; });
+    var rank = function (h) { return h.waiting && h.saddle && !h.approved ? 0 : h.waiting && h.approved ? 1 : h.waiting ? 2 : 3; };
+    var L = H.filter(F[HF][1]).filter(function (h) { return !q || String(h.name || '').toLowerCase().indexOf(q) >= 0; })
+      .sort(function (a, b) { return (rank(a) - rank(b)) || byWait(a, b); });
+    if (!HORSES) { $('htbl').innerHTML = '<p class="empty" style="padding:24px">Loading…</p>'; return; }
+    $('htbl').innerHTML = L.length ? '<table><thead><tr><th></th><th>Horse</th><th>Saddle</th><th>Search scan</th><th>Waiting</th><th>All scans</th><th>Latest</th></tr></thead><tbody>' + L.map(function (h) {
+      return '<tr class="go" data-id="' + h.id + '" tabindex="0"><td style="width:72px">' + (h.thumb ? '<img loading="lazy" alt="" src="' + esc(h.thumb) + '">' : '<span class="noimg"></span>') + '</td>' +
+        '<td><b>' + esc(h.name || 'Horse') + '</b><div class="sub">' + esc(h.breed || '') + '</div></td><td>' + (h.saddle ? 'Yes' : '<span class="muted">None</span>') + '</td>' +
+        '<td>' + (h.approved ? '<span class="yes">' + dstr(h.approved_at) + '</span>' : h.waiting ? '<span class="no">None yet</span>' : '<span class="muted">None, nothing waiting</span>') + '</td>' +
+        '<td>' + (h.waiting || '<span class="muted">0</span>') + (h.flagged ? ' <span class="fl">' + h.flagged + ' flagged</span>' : '') + '</td><td>' + h.scans + '</td><td>' + dstr(h.latest_at) + '</td></tr>';
+    }).join('') + '</tbody></table>' : '<p class="empty" style="padding:24px">No horses match.</p>';
+    [].forEach.call($('htbl').querySelectorAll('tr.go'), function (r) { r.onclick = function () { openHorse(r.dataset.id); }; r.onkeydown = function (e) { if (e.key === 'Enter') openHorse(r.dataset.id); }; });
+  }
+
+  // ---- Scans mode: the lists, one row per scan; a click opens it in Review ----
+  var SF = 'waiting', SLIST = {};
+  var SFL = { waiting: 'Waiting', approved: 'Approved', rejected: 'Rejected', pending_saddle: 'Waiting, has saddle', approved_saddle: 'Approved, has saddle', rejected_saddle: 'Rejected, has saddle', v3_loss: 'V3 square loss' };
+  function drawScans() {
+    $('sf').innerHTML = Object.keys(SFL).map(function (k) { return '<button data-f="' + k + '" class="' + (k === SF ? 'on' : '') + '">' + SFL[k] + '</button>'; }).join('');
+    [].forEach.call($('sf').children, function (b) { b.onclick = function () { SF = b.dataset.f; drawScans(); }; });
+    var show = function (L) {
+      $('smsg').textContent = L.length + ' scan' + (L.length === 1 ? '' : 's') + (SF === 'v3_loss' ? ', most squares lost first.' : SF === 'waiting' ? ', oldest first.' : ', newest first.');
+      $('stbl').innerHTML = L.length ? '<table><thead><tr><th></th><th>Horse</th><th>Scanned</th><th>Status</th><th>Check</th><th>Phone</th></tr></thead><tbody>' + L.map(function (p) {
+        var l = stLabel(p);
+        return '<tr class="go" data-h="' + p.horse_id + '" data-s="' + p.id + '" tabindex="0"><td style="width:72px">' + (p.photo_url ? '<img loading="lazy" alt="" src="' + esc(p.photo_url) + '">' : '<span class="noimg"></span>') + '</td>' +
+          '<td><b>' + esc((p.horse && p.horse.name) || 'Horse') + '</b><div class="sub">' + esc((p.saddles || []).join('; ') || 'No saddle') + '</div></td><td>' + tstr(p.created_at) + '</td>' +
+          '<td><span class="s ' + l[0] + '">' + (p.approved ? 'Approved' : l[1]) + '</span></td><td>' + (p.check_result === 'flag' ? '<span class="fl">Flagged</span> · ' : '') + esc(p.check_unseen_pct) + '% unseen</td><td>' + esc(String(p.phone_model || '').split(' · ')[0]) + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="empty" style="padding:24px">No scans here.</p>';
+      [].forEach.call($('stbl').querySelectorAll('tr.go'), function (r) { var go = function () { openHorse(r.dataset.h, r.dataset.s); }; r.onclick = go; r.onkeydown = function (e) { if (e.key === 'Enter') go(); }; });
+    };
+    if (SF === 'waiting') return show(data ? data.pending : []);
+    if (SLIST[SF]) return show(SLIST[SF]);
+    $('smsg').textContent = 'Loading…'; $('stbl').innerHTML = '';
+    var want = SF;
+    call({ action: SF }).then(function (j) { SLIST[want] = j.scans; if (SF === want) show(j.scans); }).catch(function (e) { fail(e, 'That list didn’t load. Try again.'); });
+  }
+
+  // ---- Inbox mode ----
+  function stat(n, label, nw, warn) { return '<div class="stat' + (warn ? ' warn' : '') + '"><b>' + n + '</b><span>' + label + '</span>' + (nw ? ' <i>+' + nw + ' today</i>' : '') + '</div>'; }
+  function drawInbox() {
+    if (!data) return;
+    var s = data.stats;
+    $('stats').innerHTML = stat(s.waiting, 'Scans waiting', 0, s.waiting > 0) + stat(s.waiting_flagged, 'of them flagged', 0, s.waiting_flagged > 0) + stat(s.in_search, 'Horses in saddle search') +
+      stat(s.users, 'Users', s.users_new) + stat(s.horses, 'Horses', s.horses_new) + stat(s.saddles, 'Saddles', s.saddles_new) + stat(s.scans, 'Scans', s.scans_new) +
+      stat(s.storage_mb >= 1024 ? (s.storage_mb / 1024).toFixed(1) + ' GB' : s.storage_mb + ' MB', 'Storage of 100 GB included', 0, s.storage_mb > 80 * 1024) +
+      stat(s.waitlist_eu, 'EU waitlist') + stat(s.waitlist_android, 'Android waitlist') + stat(s.messages_new, 'New messages today') +
+      (data.dense ? stat(data.dense.current, '2.5 cm grids (' + data.dense.tag + ')') + stat(data.dense.waiting, 'Waiting for a 2.5 cm grid', 0, data.dense.waiting > 0) + stat(data.dense.no_raw, 'No raw file yet') : '');
+    var f = data.feedback || { difficult: 0, ok: 0, easy: 0 }, rs = data.reasons || {}, tot = f.difficult + f.ok + f.easy;
+    $('fb').innerHTML = tot ? '<div class="msg"><b>' + tot + '</b> answers · Difficult ' + f.difficult + ' · OK ' + f.ok + ' · Easy ' + f.easy +
+      Object.keys(rs).sort(function (a, b) { return rs[b] - rs[a]; }).map(function (k) { return '<div class="meta" style="font-size:13px">' + esc(k) + ': <b>' + rs[k] + '</b></div>'; }).join('') + '</div>' : '<p class="empty" style="padding:16px 0">No answers yet.</p>';
+    $('failed').innerHTML = (data.failed || []).length ? data.failed.map(function (x) {
+      return '<div class="msg"><b>' + esc(x.tag) + '</b> · ' + esc(x.phone_model || '') + ' · ' + esc(x.app_version || '') + '<div class="meta">' + new Date(x.created_at).toLocaleString() + '</div><pre>' + esc(x.error || '') + '</pre>' + (x.url ? '<a href="' + esc(x.url) + '">Download the scan file</a>' : '') + '</div>';
+    }).join('') : '<p class="empty" style="padding:16px 0">None yet.</p>';
+    $('msgs').innerHTML = data.messages.length ? data.messages.map(function (m) {
+      return '<div class="msg"><b>' + esc(m.name) + '</b> · ' + esc(REASONS[m.reason] || m.reason) + ' · <a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a><div class="meta">' + new Date(m.created_at).toLocaleString() + '</div><pre>' + esc(m.message) + '</pre></div>';
+    }).join('') : '<p class="empty" style="padding:16px 0">No messages.</p>';
+  }
 
   function load() {
     $('signin').hidden = true;
     call({}).then(function (j) {
-      data = j; ACTIONS = j.actions || ACTIONS; $('app').hidden = false; $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString() + '. Reload the page for new scans.'; render();
+      data = j; ACTIONS = j.actions || ACTIONS; $('app').hidden = false;
+      return loadHorses().then(function () { if (MODE === 'review' && !curHorse) nextHorse(false); });
     }).catch(function (e) {
       if (e === 'not_admin') showSignin('This account doesn’t have access to the review page.');
       else if (e === 'signin') showSignin('');

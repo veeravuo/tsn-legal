@@ -71,6 +71,23 @@ button:disabled{opacity:.6}
 .ed-msg{color:#f2c94c;margin:0;font-size:13px}
 .cmp{margin-top:12px}.cmp input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid #d6d2c4}
 .cmp .legend{font-size:13px;margin:8px 0 0;color:#333}.cmp .legend b.a{color:#3d8f87}.cmp .legend b.b{color:#b5674c}
+.hlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.hrow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;border:1.5px solid transparent;text-align:left;font:inherit;color:inherit;width:100%}
+.hrow:hover,.hrow:focus{border-color:#00622D;outline:none}
+.hrow img,.hrow .noimg{width:64px;height:48px;object-fit:cover;border-radius:8px;background:#e9e6dc;flex:none}
+.hrow .nm{font-weight:600;font-size:15px}
+.hrow .st{font-size:13px;color:#555}
+.hrow .ok{color:#00622D;font-weight:600}
+.hfilt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.hfilt button.on{background:#00622D;color:#fff}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin-top:10px}
+.sth{flex:none;width:112px;background:#fff;border-radius:12px;padding:6px;border:2px solid transparent;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.sth.on{border-color:#00622D}
+.sth img,.sth .noimg{width:100%;height:68px;object-fit:cover;border-radius:8px;background:#e9e6dc;display:block}
+.sth .d{font-size:12px;margin-top:4px}
+.sth .s{font-size:12px;font-weight:600}
+.s.appr{color:#00622D}.s.rej{color:#7a1f1b}.s.nn{color:#777}.s.wait{color:#9a5b00}
+.hkeys{font-size:12px;color:#666;margin-top:6px}
 </style>
 </head>
 <body>
@@ -100,7 +117,7 @@ button:disabled{opacity:.6}
 <h2>Find a horse</h2>
 <div class="box">
 <div class="row" style="margin-top:0"><input id="q" placeholder="Horse name" style="flex:1"><button id="find">Find</button></div>
-<div class="row"><button id="browse">Browse approved</button><button id="browse-rej">Browse rejected</button><button id="browse-ps">Unapproved, has saddle</button><button id="browse-as">Approved, has saddle</button><button id="browse-rs">Rejected, has saddle</button><button id="browse-v3l">V3 Square loss review</button><label class="tog"><input type="checkbox" id="dense2"> Use 2 cm test versions (3D and Compare)</label></div>
+<div class="row"><button id="byhorse">Review by horse</button><button id="browse">Browse approved</button><button id="browse-rej">Browse rejected</button><button id="browse-ps">Unapproved, has saddle</button><button id="browse-as">Approved, has saddle</button><button id="browse-rs">Rejected, has saddle</button><button id="browse-v3l">V3 Square loss review</button><label class="tog"><input type="checkbox" id="dense2"> Use 2 cm test versions (3D and Compare)</label></div>
 <p class="empty" id="fmsg" hidden></p>
 </div>
 <div id="found"></div>
@@ -315,7 +332,7 @@ button:disabled{opacity:.6}
       '<div class="meta">' + esc(bits || 'No details') + '</div>' +
       '<div class="meta">Saddles: ' + esc(p.saddles.length ? p.saddles.join('; ') : 'none yet') + '</div>' +
       '<div class="meta">' + new Date(p.created_at).toLocaleString() + ' · ' + esc(p.phone_model || '') + (p.shape && typeof p.shape.tilted === 'number' ? ' · tilted ' + Math.round(p.shape.tilted * 100) + '% of the scan' : '') + '</div>' + '<div class="meta">Dense grid: ' + esc(p.dense_tag || 'none yet') + (p.dense_offset ? ' · blanket ' + (p.dense_offset > 0 ? p.dense_offset / 10 + ' cm toward the tail' : -p.dense_offset / 10 + ' cm toward the withers') : '') + (p.dense_mode === 'depth' ? ' · depth only' : '') + '</div>' + badge +
-      (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + '</b></div>' : '') +
+      (found ? '<div class="meta" style="margin-top:8px;color:#111"><b>' + (p.is_test ? (p.approved ? 'Approved' : p.review_status === 'rejected' ? 'Rejected' : 'Waiting for review') + ', test scan' : p.approved ? 'Approved, in saddle search' : p.review_status === 'rejected' ? 'Rejected' : p.review_status === 'not_needed' ? 'Not needed (horse already has a search scan)' : 'Waiting for review') + '</b></div>' : '') +
       (p.photo_url ? '<div class="photo"><canvas></canvas></div>' +
         '<div class="row"><button class="small spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button><button class="small spn-ok" hidden>Save spine</button><button class="small spn-x" hidden>Cancel</button><span class="meta spn-help" hidden>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span></div>' : '') +
       '<div class="back"></div>' +
@@ -329,7 +346,7 @@ button:disabled{opacity:.6}
       '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
       (hasFade(p) ? '<label class="tog fd"><input type="checkbox"> Show fade (squares fade where the scan saw the surface less well)</label>' : '') +
       (p.photo_url && p.overlay ? '<label class="tog ph"><input type="checkbox" checked> Photo on 3D</label>' : '') +
-      (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>' +
+      (found && p.approved ? '<button class="no un">Un-approve</button>' : found && (p.review_status === 'rejected' || p.review_status === 'not_needed') ? '<button class="yes">Approve</button>' + (p.review_status === 'not_needed' ? '<button class="ghost back2q">Back to waiting</button>' : '') : '<button class="no">Reject</button><button class="ghost nn">Not needed</button><button class="yes">Approve</button>') + '</div>' +
       '<div class="cmp"><input placeholder="Compare to… (type a horse name)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
     // Show raw: the whole point cloud of the scan before cutting, made in the browser from the raw scan file
     (function () {
@@ -513,7 +530,7 @@ button:disabled{opacity:.6}
     function act(action) {
       var bs = el.querySelectorAll('.row button'); bs.forEach(function (b) { b.disabled = true; });
       call({ action: action, id: p.id, tags: [].map.call(el.querySelectorAll('.chip.on'), function (c) { return c.textContent; }) }).then(function () {
-        if (found) { ({ approved: browseApproved, rejected: browseRejected, pending_saddle: browsePS, approved_saddle: browseAS, rejected_saddle: browseRS, v3_loss: browseV3L }[lastView] || findHorse)(); call({}).then(function (j) { data = j; render(); }).catch(function () {}); return; }
+        if (found) { ({ horse: reopenHorse, approved: browseApproved, rejected: browseRejected, pending_saddle: browsePS, approved_saddle: browseAS, rejected_saddle: browseRS, v3_loss: browseV3L }[lastView] || findHorse)(); call({}).then(function (j) { data = j; render(); }).catch(function () {}); return; }
         data.pending = data.pending.filter(function (x) { return x.id !== p.id; });
         data.stats.waiting--; if (p.check_result === 'flag') data.stats.waiting_flagged--;
         render();
@@ -524,6 +541,11 @@ button:disabled{opacity:.6}
     var yes = el.querySelector('.yes'), no = el.querySelector('.no');
     if (yes) yes.onclick = function () { act('approve'); };
     if (no) no.onclick = function () { act(no.classList.contains('un') ? 'unapprove' : 'reject'); };
+    var nnb = el.querySelector('.nn'), bq = el.querySelector('.back2q');
+    if (nnb) nnb.onclick = function () { act('not_needed'); };
+    if (bq) bq.onclick = function () { act('unapprove'); };
+    // drawn by the horse view: the horse's search scan pinned next to this one
+    el.__compare = function (q) { drawCompare(p, q, el.querySelector('.cmpview')); };
     return el;
   }
   var lastView = 'find';
@@ -548,6 +570,89 @@ button:disabled{opacity:.6}
     }).catch(function (e) { if (e === 'signin') showSignin('Please sign in again.'); else { $('fmsg').textContent = 'Search didn’t work. Try again.'; $('fmsg').hidden = false; } })
       .then(function () { btn.disabled = false; });
   }
+
+  // ---- Review by horse: horses first; a horse needs one good approved scan (its saddle search scan) ----
+  var HORSES = null, hFilter = 'need', curHorse = null, curIdx = 0;
+  function needs(h) { return !h.approved && h.waiting > 0; }
+  function coveredWaiting(h) { return h.approved && h.waiting > 0; }
+  function dstr(t) { return t ? new Date(t).toLocaleDateString() : ''; }
+  function horseList(btn) {
+    lastView = 'horses'; curHorse = null; $('fmsg').hidden = true; if (btn) btn.disabled = true;
+    call({ action: 'horses' }).then(function (j) { HORSES = j.horses; drawHorseList(); })
+      .catch(function (e) { if (e === 'signin') showSignin('Please sign in again.'); else { $('fmsg').textContent = 'The horse list didn’t load. Try again.'; $('fmsg').hidden = false; } })
+      .then(function () { if (btn) btn.disabled = false; });
+  }
+  function drawHorseList() {
+    var H = HORSES || [], f = $('found'); f.innerHTML = ''; $('rest').hidden = true;
+    var cov = H.filter(function (h) { return h.approved; }).length, sad = H.filter(function (h) { return h.saddle; }), sadCov = sad.filter(function (h) { return h.approved; }).length;
+    var groups = { need: H.filter(needs), covered: H.filter(coveredWaiting), none: H.filter(function (h) { return !h.approved && !h.waiting; }), all: H };
+    var LB = { need: 'Needs a search scan', covered: 'Has one, scans still waiting', none: 'No usable scan', all: 'All horses' };
+    var top = document.createElement('div'); top.className = 'box';
+    top.innerHTML = '<div class="stat" style="display:block"><b>' + cov + ' of ' + H.length + '</b> horses have a search scan · with a saddle: <b>' + sadCov + ' of ' + sad.length + '</b></div>' +
+      '<div class="hfilt">' + Object.keys(LB).map(function (k) { return '<button class="small' + (k === hFilter ? ' on' : '') + '" data-f="' + k + '">' + LB[k] + ' (' + groups[k].length + ')</button>'; }).join('') + '</div>';
+    f.appendChild(top);
+    top.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { hFilter = b.dataset.f; drawHorseList(); }; });
+    var L = groups[hFilter].slice().sort(function (a, b) { return (b.saddle - a.saddle) || (b.waiting - a.waiting) || String(b.latest_at).localeCompare(String(a.latest_at)); });
+    var box = document.createElement('div'); box.className = 'hlist'; f.appendChild(box);
+    if (!L.length) box.innerHTML = '<p class="empty">No horses here.</p>';
+    L.forEach(function (h) {
+      var r = document.createElement('button'); r.className = 'hrow';
+      var st = h.approved ? '<span class="ok">Search scan ✓</span> ' + dstr(h.approved_at) : 'No search scan';
+      var bits = [h.waiting ? h.waiting + ' waiting' + (h.flagged ? ' (' + h.flagged + ' flagged)' : '') : '', h.not_needed ? h.not_needed + ' not needed' : '', h.rejected ? h.rejected + ' rejected' : ''].filter(Boolean).join(' · ');
+      r.innerHTML = (h.thumb ? '<img loading="lazy" alt="" src="' + esc(h.thumb) + '">' : '<span class="noimg"></span>') +
+        '<span><span class="nm">' + esc(h.name || 'Horse') + '</span> <span class="st">' + esc(h.breed || '') + (h.saddle ? ' · saddle' : ' · no saddle') + '</span><br><span class="st">' + st + (bits ? ' · ' + esc(bits) : '') + '</span></span>';
+      r.onclick = function () { openHorse(h.id, null); };
+      box.appendChild(r);
+    });
+    window.scrollTo(0, $('found').offsetTop - 10);
+  }
+  function stLabel(q) { return q.approved ? ['appr', 'Approved'] : q.review_status === 'rejected' ? ['rej', 'Rejected'] : q.review_status === 'not_needed' ? ['nn', 'Not needed'] : ['wait', 'Waiting']; }
+  function openHorse(id, keepIdx) {
+    lastView = 'horse'; $('fmsg').hidden = true;
+    call({ action: 'horse', id: id }).then(function (j) {
+      curHorse = j;
+      var S2 = j.scans;
+      // start on the first waiting scan, else the newest
+      var first = S2.findIndex(function (q) { return !q.approved && !q.review_status && !q.is_test; });
+      curIdx = keepIdx != null ? Math.min(keepIdx, S2.length - 1) : (first >= 0 ? first : 0);
+      drawHorse();
+    }).catch(function (e) { if (e === 'signin') showSignin('Please sign in again.'); else { $('fmsg').textContent = 'That horse didn’t load. Try again.'; $('fmsg').hidden = false; } });
+  }
+  function reopenHorse() { if (curHorse) { openHorse(curHorse.horse.id, curIdx); HORSES = null; } }
+  function searchScan() { return curHorse && curHorse.scans.filter(function (q) { return q.approved; })[0]; }
+  function drawHorse() {
+    var j = curHorse, h = j.horse || {}, S2 = j.scans, f = $('found'); f.innerHTML = ''; $('rest').hidden = true;
+    var ss = searchScan(), waiting = S2.filter(function (q) { return !q.approved && !q.review_status && !q.is_test; });
+    var head = document.createElement('div'); head.className = 'box';
+    head.innerHTML = '<div class="row" style="margin-top:0"><button class="ghost small hback">← All horses</button></div>' +
+      '<h3 style="margin:8px 0 2px">' + esc(h.name || 'Horse') + '</h3><div class="meta">' + esc([h.breed, h.height_cm ? h.height_cm + ' cm' : '', h.year_of_birth ? 'born ' + h.year_of_birth : ''].filter(Boolean).join(' · ')) +
+      ' · Saddles: ' + esc((S2[0] && S2[0].saddles.length) ? S2[0].saddles.join('; ') : 'none yet') + '</div>' +
+      '<div class="meta" style="margin-top:4px;color:#111"><b>' + (ss ? 'Search scan: ' + dstr(ss.created_at) : 'No search scan yet') + '</b>' + (waiting.length ? ' · ' + waiting.length + ' waiting' : '') + '</div>' +
+      (ss && waiting.length ? '<div class="row"><button class="ghost small allnn">Mark the ' + waiting.length + ' waiting scan' + (waiting.length > 1 ? 's' : '') + ' as not needed</button></div>' : '') +
+      '<div class="strip">' + S2.map(function (q, i) { var l = stLabel(q); return '<button class="sth' + (i === curIdx ? ' on' : '') + '" data-i="' + i + '">' + (q.photo_url ? '<img loading="lazy" alt="" src="' + esc(q.photo_url) + '">' : '<span class="noimg"></span>') + '<div class="d">' + dstr(q.created_at) + (q.is_test ? ' · test' : '') + '</div><div class="s ' + l[0] + '">' + l[1] + (q.check_result === 'flag' && !q.approved ? ' · flagged' : '') + '</div></button>'; }).join('') + '</div>' +
+      '<div class="hkeys">← → switch scan · A approve · R reject · N not needed</div>';
+    f.appendChild(head);
+    head.querySelector('.hback').onclick = function () { if (HORSES) drawHorseList(); else horseList(null); };
+    head.querySelectorAll('.sth').forEach(function (b) { b.onclick = function () { curIdx = +b.dataset.i; drawHorse(); }; });
+    var an = head.querySelector('.allnn');
+    if (an) an.onclick = function () { an.disabled = true; call({ action: 'not_needed', ids: waiting.map(function (q) { return q.id; }) }).then(function () { HORSES = null; reopenHorse(); }).catch(function () { an.disabled = false; $('aerr').textContent = 'That didn’t save. Try again.'; $('aerr').hidden = false; }); };
+    var q = S2[curIdx]; if (!q) return;
+    var c = card(q, true); f.appendChild(c);
+    // the horse's search scan, lined up with this one, right away
+    if (ss && ss.id !== q.id) c.__compare(ss);
+    var on = head.querySelector('.sth.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (lastView !== 'horse' || !curHorse || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    var n = curHorse.scans.length, k = e.key.toLowerCase(), c = $('found').querySelector('.hcard');
+    if (e.key === 'ArrowRight' && curIdx < n - 1) { curIdx++; drawHorse(); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' && curIdx > 0) { curIdx--; drawHorse(); e.preventDefault(); }
+    else if (c && k === 'a') { var y = c.querySelector('.yes'); if (y && !y.disabled) y.click(); }
+    else if (c && k === 'r') { var r = c.querySelector('.no:not(.un)'); if (r && !r.disabled) r.click(); }
+    else if (c && k === 'n') { var m = c.querySelector('.nn'); if (m && !m.disabled) m.click(); }
+  });
+  $('byhorse').onclick = function () { horseList($('byhorse')); };
   $('find').onclick = findHorse;
   $('browse').onclick = browseApproved;
   $('browse-rej').onclick = browseRejected;

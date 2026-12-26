@@ -238,13 +238,13 @@ button:disabled{opacity:.6}
   // 2 cm test versions (label kind 'test', action '2 cm grid'): used for 3D and Compare when the switch at the top is on
   // 3D viewer: on a dense grid that nests the old one (19 cuts = every 2.5 cm), the surface uses every point but cut lines
   // and spine dots are drawn only on the old cuts (every other one)
-  function VTPL() {
+  function VTPL(fade) {
     return window.TSN_VIEWER_TEMPLATE
       .split('var NU=ctrl.length, NV=ctrl[0].length;').join('var NU=ctrl.length, NV=ctrl[0].length, CS=NU>30?Math.max(1,Math.round(5/Math.abs(ctrl[1][0][0]-ctrl[0][0][0]))):((NU>10&&(NU-1)%9===0)?(NU-1)/9:1);')
       // look surfaces (1.25 cm squares, many rows): a little smoothing between points, a cut line every 5 cm (= the comparison cuts),
       // and when the points carry a confidence (4th number between 0 and 1) each square fades by it
       .split('var SU=5,SV=3;').join('var SU=NU>30?2:5,SV=NV>30?2:3;')
-      .split('var fine=fineOf(ctrl);').join('var fine=fineOf(ctrl);var CONF=NU>30&&ctrl.some(function(r){return r.some(function(q){return q[3]>0&&q[3]<1;});})?ctrl.map(function(r){return r.map(function(q){return q[3];});}):null;')
+      .split('var fine=fineOf(ctrl);').join('var fine=fineOf(ctrl);var CONF='+(fade?'true':'false')+'&&NU>30&&ctrl.some(function(r){return r.some(function(q){return q[3]>0&&q[3]<1;});})?ctrl.map(function(r){return r.map(function(q){return q[3];});}):null;')
       .split('var Q=quads[n],q=Q.q,lum=normalView(Q.i,Q.j),').join('var Q=quads[n],q=Q.q;if(CONF){var ci=Math.floor(Q.i/SU),cj=Math.floor(Q.j/SV),ci2=Math.min(NU-1,Math.ceil((Q.i+1)/SU)),cj2=Math.min(NV-1,Math.ceil((Q.j+1)/SV));fill=Math.min(CONF[ci][cj],CONF[ci2][cj],CONF[ci][cj2],CONF[ci2][cj2]);}var lum=normalView(Q.i,Q.j),')
       .split('ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();}').join('ctx.fillStyle=col;ctx.fill();if(fill>0.95){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();}}')
       .split('\n  }\n }\n if(fineB){').join('\n  }\n fill=1;}\n if(fineB){')
@@ -275,6 +275,8 @@ button:disabled{opacity:.6}
     if (!e.target || e.target.id !== 'dense2') return;
     document.querySelectorAll('.tst input').forEach(function (c) { c.checked = e.target.checked; c.dispatchEvent(new Event('change')); });
   });
+  // a view that carries a confidence per point (4th number between 0 and 1, look surfaces): its squares can fade by it
+  function hasFade(p) { return (p.extra || []).some(function (x) { return x.points && x.points.length > 30 && x.points.some(function (r) { return r.some(function (q) { return q[3] > 0 && q[3] < 1; }); }); }); }
   function DENSE() { var c = document.getElementById('dense2'); return !!(c && c.checked); }
   // Lines are always drawn from the 2.5 cm grid when the shown shape comes from it; the 90 points only say where the cuts are and what is compared (sparse() below)
   // a scan switched to its best-covered blanket: that blanket is its 2.5 cm grid from then on
@@ -325,6 +327,7 @@ button:disabled{opacity:.6}
       '<div class="row">' + '<button class="small t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button>' + '<button class="small edit">Edit points</button><span class="meta edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span></div>' +
       '<div class="chips">' + TAGS.map(function (t) { return '<button class="chip' + ((p.tags || []).indexOf(t) >= 0 ? ' on' : '') + '">' + esc(t) + '</button>'; }).join('') + '<span class="meta tagsave"></span></div>' +
       '<div class="row"><label class="tog"><input type="checkbox"> Show unseen points (red)</label>' +
+      (hasFade(p) ? '<label class="tog fd"><input type="checkbox"> Show fade (squares fade where the scan saw the surface less well)</label>' : '') +
       (p.photo_url && p.overlay ? '<label class="tog ph"><input type="checkbox" checked> Photo on 3D</label>' : '') +
       (found && p.approved ? '<button class="no un">Un-approve</button>' : found && p.review_status === 'rejected' ? '<button class="yes">Approve</button>' : '<button class="no">Reject</button><button class="yes">Approve</button>') + '</div>' +
       '<div class="cmp"><input placeholder="Compare to… (type a horse name)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
@@ -349,7 +352,7 @@ button:disabled{opacity:.6}
           .then(function () { b.disabled = false; });
       };
     })();
-    var back = el.querySelector('.back'), tog = el.querySelector('.tog:not(.tst):not(.ph):not(.tx):not(.d90) input'), ph = el.querySelector('.ph input');
+    var back = el.querySelector('.back'), tog = el.querySelector('.tog:not(.tst):not(.ph):not(.tx):not(.d90):not(.fd) input'), ph = el.querySelector('.ph input'), fd = el.querySelector('.fd input');
     var phImg = null, spEdit = null;
     function drawPhoto() {
       var c = el.querySelector('.photo canvas'); if (!c) return;
@@ -483,11 +486,11 @@ button:disabled{opacity:.6}
         var a = i / 2 + off / 50, b = j / 2, i0 = Math.max(0, Math.min(8, Math.floor(a))), j0 = Math.floor(b), i1 = i0 + 1, j1 = Math.min(j0 + 1, 8), fa = a - i0, fb = b - j0;
         return [0, 1].map(function (c) { return (1 - fa) * ((1 - fb) * uv[i0][j0][c] + fb * uv[i0][j1][c]) + fa * ((1 - fb) * uv[i1][j0][c] + fb * uv[i1][j1][c]); });
       }); });
-      var html = VTPL().split('__CTRL__').join(JSON.stringify(pts)).split('__OV__').join('null').split('__CUT__').join('1')
+      var html = VTPL(fd && fd.checked).split('__CTRL__').join(JSON.stringify(pts)).split('__OV__').join('null').split('__CUT__').join('1')
         .split('__HINT__').join('""').split('\n}\nfunction distSeg(').join('\n' + anchorJs(p) + '\n}\nfunction distSeg(').split('__PHOTO__').join(ph && ph.checked ? JSON.stringify(p.photo_url) : 'null').split('__UV__').join(ph && ph.checked ? JSON.stringify(uv) : 'null');
       var f = document.createElement('iframe'); f.title = 'Back shape'; f.setAttribute('srcdoc', html); back.innerHTML = ''; back.appendChild(f);
     }
-    tog.onchange = draw; if (ph) ph.onchange = draw;
+    tog.onchange = draw; if (ph) ph.onchange = draw; if (fd) fd.onchange = draw;
     // 2.5 cm grid / 90 points from it / trimmed tests: one view at a time
     var views = el.querySelectorAll('.tst input, .d90 input, .tx input');
     views.forEach(function (c) { c.onchange = function () { if (c.checked) views.forEach(function (o) { if (o !== c) o.checked = false; }); draw(); }; });

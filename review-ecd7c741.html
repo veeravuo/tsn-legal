@@ -72,6 +72,9 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
 .hh .meta{margin-top:6px;color:var(--mid)}
 .hh .ss{color:var(--green);font-weight:600}.hh .noss{color:var(--wait);font-weight:600}
 .sep{color:#a3a7a4;margin:0 4px}
+.sads{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sdc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:200px;max-width:360px;font-size:13px}
+.sdc b{font-weight:600;font-size:14px}.sdc .fit{color:var(--ink);font-weight:500;margin-top:2px}.sdc .sd{color:var(--mid);margin-top:3px}.sdc .cm{font-style:italic}
 .strip{display:flex;gap:10px;overflow-x:auto;padding:16px 0 4px}
 .sth{flex:none;display:flex;align-items:center;gap:10px;padding:7px 14px 7px 7px;background:#fff;border:1px solid #e0e2de;border-radius:10px;text-align:left}
 .sth.on{border:1.5px solid var(--ink);padding:6.5px 13.5px 6.5px 6.5px}
@@ -432,17 +435,28 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
       drawHorse(); drawRail();
     }).catch(function (e) { fail(e, 'That horse didn’t load. Try again.'); });
   }
+  // the horse's saddles as the owner entered them
+  function saddleCards(L) {
+    if (!L || !L.length) return '<div class="sads"><span class="muted">No saddles entered</span></div>';
+    return '<div class="sads">' + L.map(function (x) {
+      var specs = [x.purpose, x.seat ? 'Seat ' + x.seat : '', x.gullet ? 'Gullet ' + x.gullet : ''].filter(Boolean).join(' · ');
+      var opts = (x.options || []).filter(function (o) { return o && o.value; }).map(function (o) { return '<div class="sd">' + esc(o.label) + ': ' + esc(o.value) + '</div>'; }).join('');
+      return '<div class="sdc"><b>' + esc([x.brand, x.model].filter(Boolean).join(' ') || 'Saddle') + '</b>' +
+        (x.fit ? '<div class="fit">' + esc(x.fit) + (x.assessment ? ' · ' + esc(x.assessment) : '') + '</div>' : '') +
+        (specs ? '<div class="sd">' + esc(specs) + '</div>' : '') + opts + (x.comment ? '<div class="sd cm">“' + esc(x.comment) + '”</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
   function searchScan() { return curHorse && curHorse.scans.filter(function (q) { return q.approved; })[0]; }
   function drawHorse() {
     var j = curHorse, h = j.horse || {}, S2 = j.scans, hz = $('hz');
     if (!S2.length) { hz.innerHTML = '<p class="empty">This horse has no scans to show.</p>'; CUR = null; $('dec').hidden = true; return; }
     var p = S2[curIdx], ss = searchScan(), other = ss && ss.id !== p.id ? ss : (p.approved ? S2.filter(function (q) { return q.approved && q.id !== p.id; })[0] : null);
-    var saddles = (S2[0].saddles || []).join('; ');
     hz.innerHTML = '<div class="hh"><div style="flex:1;min-width:260px"><h1>' + esc(h.name || 'Horse') + '</h1><div class="meta">' +
       esc([h.breed, h.height_cm ? h.height_cm + ' cm' : '', h.year_of_birth ? 'born ' + h.year_of_birth : ''].filter(Boolean).join(' · ')) +
-      (h.breed || h.height_cm || h.year_of_birth ? '<span class="sep">·</span>' : '') + 'Saddle: ' + esc(saddles || 'none yet') + '<span class="sep">·</span>' +
+      (h.breed || h.height_cm || h.year_of_birth ? '<span class="sep">·</span>' : '') +
       (ss ? '<span class="ss">Search scan from ' + dstr(ss.created_at) + '</span>' : '<span class="noss">No search scan yet</span>') + '</div></div>' +
       '<div class="row" style="margin:0"><button class="btn q" id="skip">Skip horse</button><button class="btn line" id="nexth">Next horse <kbd>Space</kbd></button></div></div>' +
+      saddleCards(j.saddles) +
       '<div class="strip" role="tablist" aria-label="Scans">' + S2.map(function (q, i) { var l = stLabel(q); return '<button role="tab" aria-selected="' + (i === curIdx) + '" class="sth' + (i === curIdx ? ' on' : '') + '" data-i="' + i + '">' +
         (q.photo_url ? '<img loading="lazy" alt="" src="' + esc(q.photo_url) + '">' : '<span class="noimg"></span>') + '<span><span class="d">' + tstr(q.created_at) + '</span><span class="s ' + l[0] + '">' + l[1] + (q.is_test ? ', test' : '') + '</span></span></button>'; }).join('') + '</div>' +
       '<div class="tools" id="vtools"></div><div id="scanbox"></div>';

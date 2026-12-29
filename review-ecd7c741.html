@@ -87,6 +87,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
 .pn .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;min-height:46px;font-weight:600}
 .pn .ph .r{display:flex;align-items:center;gap:10px;font-weight:400;font-size:12px;color:var(--muted)}
 .pn.ss .ph .t{color:var(--green)}
+.pb{padding:5px 11px;border:1px solid #d9dbd7;border-radius:8px;background:#fff;color:var(--ink);font-size:12px;font-weight:500}.pb:hover{border-color:var(--ink)}
 .pill{padding:4px 10px;background:var(--ink);color:#fff;border-radius:999px;font-size:12px;font-weight:600}
 .vw{background:var(--stage);height:380px;position:relative}
 .vw iframe{display:block;width:100%;height:100%;border:0}
@@ -528,7 +529,8 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
     var otherTitle = other ? (other === ss ? 'Search scan' : 'Earlier search scan') : '';
     var m = other ? matchOf(p, other) : null;
     el.innerHTML = '<div class="stage' + (other ? '' : ' one') + '">' +
-      '<section class="pn"><div class="ph"><span class="t">This scan</span><span class="r">' + tstr(p.created_at) + '</span></div><div class="vw" id="vwA"></div><div class="pf">' + facts(p) + '</div></section>' +
+      '<section class="pn"><div class="ph"><span class="t">This scan</span><span class="r">' + tstr(p.created_at) +
+      '<button class="pb t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button><button class="pb edit">Edit points</button></span></div><div class="vw" id="vwA"></div><div class="pf">' + facts(p) + '</div></section>' +
       (other ? '<section class="pn ss"><div class="ph"><span class="t">' + otherTitle + '</span><span class="r">' + tstr(other.created_at) + (m != null ? '<span class="pill">Match ' + m + '%</span>' : '') + '</span></div><div class="vw" id="vwB"></div><div class="pf">' + facts(other) + '</div></section>' : '') +
       '</div>' +
       '<div class="below">' +
@@ -536,7 +538,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
       '<div class="side">' +
       '<div><div class="lbl">Tools</div><div class="tl">' +
       (p.photo_url ? '<button class="spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button>' : '') +
-      '<button class="t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button><button class="edit">Edit points</button><button class="rawb">Show raw</button>' +
+      '<button class="rawb">Show raw</button>' +
       (p.dense_tag ? '<button class="usd">' + (p.uses_dense ? 'Stop using new grid' : 'Use new grid') + '</button>' : '') +
       '<button class="cmpb">Compare to another horse</button></div>' +
       '<div class="spbar" hidden><span>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span><button class="spn-ok">Save spine</button><button class="spn-x" style="color:var(--mid);font-weight:500">Cancel</button></div>' +

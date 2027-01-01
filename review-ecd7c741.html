@@ -564,7 +564,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
       '<div><div class="lbl">Tags</div><div class="chips">' + TAGS.map(function (t) { return '<button class="chip' + ((p.tags || []).indexOf(t) >= 0 ? ' on' : '') + '">' + esc(t) + '</button>'; }).join('') + '</div><div class="info tagsave"></div></div>' +
       '</div></div>' +
       '<div class="xbox rawwrap" hidden><div class="lbl rawinfo"></div><div class="rawbox"></div></div>' +
-      '<div class="xbox cmp" hidden><input placeholder="Compare to… (type a horse name; the list shows anchored · best-fit slide · spine-matched %)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
+      '<div class="xbox cmp" hidden><input placeholder="Compare to… (type a horse name; the list shows anchored · best-fit slide · anchored best-fit %)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
     var vA = el.querySelector('#vwA'), vB = el.querySelector('#vwB');
     function redraw() { paintView(vA, p); if (vB) paintView(vB, other); }
     // Show raw: the whole point cloud of the scan before cutting, made in the browser from the raw scan file
@@ -690,13 +690,13 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
         L.forEach(function (q) {
           if (q.id === p.id) return;
           var B = appPts(q), mb = markOf(q); if (!B || mb === undefined) return;
-          var r1 = TSNShape.compareBacks(A, B, ma, mb), r2 = TSNShape.compareBacks(A, B), r3 = TSNShape.compareSpine(A, B, ma, mb);
+          var r1 = TSNShape.compareBacks(A, B, ma, mb), r2 = TSNShape.compareBacks(A, B), r3 = TSNShape.compareAnchoredFit(A, B, ma, mb);
           rows.push({ q: q, s1: r1.length ? TSNShape.scoreFromRms(r1.rms) : -1, s2: r2.length ? TSNShape.scoreFromRms(r2.rms) : -1, s3: r3 && r3.length ? TSNShape.scoreFromRms(r3.rms) : -1 });
         });
         rows.sort(function (x, y) { return y.s1 - x.s1; });
         rows.forEach(function (o) {
           var pc = function (v) { return v < 0 ? '–' : v + '%'; };
-          var label = ((o.q.horse && o.q.horse.name) || 'Horse') + ' – anchored ' + pc(o.s1) + ' · best-fit slide ' + pc(o.s2) + ' · spine-matched ' + pc(o.s3);
+          var label = ((o.q.horse && o.q.horse.name) || 'Horse') + ' – anchored ' + pc(o.s1) + ' · best-fit slide ' + pc(o.s2) + ' · anchored best-fit ' + pc(o.s3);
           if (cmpMap[label]) return; cmpMap[label] = o.q;
           var opt = document.createElement('option'); opt.value = label; cdl.appendChild(opt);
         });
@@ -739,7 +739,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
     var M = [
       { t: 'Anchored at T13–15 (the app now)', d: 'Marks lined up at the same height, then slid up to 5 cm; the height stays pinned at the marks.', c: TSNShape.compareBacks(A, B, ma, mb), an: true },
       { t: 'Best-fit slide (no anchor)', d: 'Slid up to 5 cm from where the scans start; height and sideways lean fitted over the whole surface.', c: TSNShape.compareBacks(A, B), an: false },
-      { t: 'Spine-matched (being tried)', d: 'Lined up at the marks, slid at most 2.5 cm; height from the whole spine line; lean taken out around the spine.', c: TSNShape.compareSpine(A, B, ma, mb) || { length: 0 }, an: true },
+      { t: 'Anchored best-fit (being tried)', d: 'Lined up at the marks, then slid at most 2.5 cm from there to the best fit; height and sideways lean fitted over the whole surface.', c: TSNShape.compareAnchoredFit(A, B, ma, mb) || { length: 0 }, an: false },
     ];
     box.innerHTML = '<p class="legend"><b class="a">' + na + '</b> (green, red mark) and <b class="b">' + nb + '</b> (orange, yellow mark).</p><div class="meth">' + M.map(function (m, i) {
       var ok = m.c.length > 0;

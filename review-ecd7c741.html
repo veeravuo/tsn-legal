@@ -546,7 +546,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
     var m = other ? matchOf(p, other) : null;
     el.innerHTML = '<div class="stage' + (other ? '' : ' one') + '">' +
       '<section class="pn"><div class="ph"><span class="t">This scan</span><span class="r">' + tstr(p.created_at) +
-      '<button class="pb t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button><button class="pb edit">Edit points</button><button class="pb cmpb">Compare to another horse</button></span></div><div class="vw" id="vwA"></div><div class="pf">' + facts(p) + '</div></section>' +
+      '<button class="pb t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button><button class="pb edit">Edit points</button><button class="pb cmpb">Compare</button></span></div><div class="vw" id="vwA"></div><div class="pf">' + facts(p) + '</div></section>' +
       (other ? '<section class="pn ss"><div class="ph"><span class="t">' + otherTitle + '</span><span class="r">' + tstr(other.created_at) + (m != null ? '<span class="pill">Match ' + m + '%</span>' : '') + '</span></div><div class="vw" id="vwB"></div><div class="pf">' + facts(other) + '</div></section>' : '') +
       '</div>' +
       '<div class="below">' +
@@ -564,7 +564,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
       '<div><div class="lbl">Tags</div><div class="chips">' + TAGS.map(function (t) { return '<button class="chip' + ((p.tags || []).indexOf(t) >= 0 ? ' on' : '') + '">' + esc(t) + '</button>'; }).join('') + '</div><div class="info tagsave"></div></div>' +
       '</div></div>' +
       '<div class="xbox rawwrap" hidden><div class="lbl rawinfo"></div><div class="rawbox"></div></div>' +
-      '<div class="xbox cmp" hidden><input placeholder="Compare to… (type a horse name; the list shows anchored · best-fit slide · best-fit ±10 %)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
+      '<div class="xbox cmp" hidden><input placeholder="Compare to… (this horse’s own scans first, then other horses; anchored · best-fit slide · best-fit ±15 same horse / ±10 other horses)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
     var vA = el.querySelector('#vwA'), vB = el.querySelector('#vwB');
     function redraw() { paintView(vA, p); if (vB) paintView(vB, other); }
     // Show raw: the whole point cloud of the scan before cutting, made in the browser from the raw scan file
@@ -679,7 +679,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
         }).catch(function (e) { fail(e, 'That didn’t save. Try again.'); }).then(function () { bt.disabled = false; });
       };
     })();
-    // Compare to another horse: every approved scan, best match first
+    // Compare: this horse's own other scans first (any status, saddle or not), then every approved scan of other horses, best match first
     (function () {
       var cb = el.querySelector('.cmpb'), wrap = el.querySelector('.cmp'), ci = wrap.querySelector('input'), cdl = wrap.querySelector('datalist'), cmpMap = {};
       cb.onclick = function () { var show = wrap.hidden; wrap.hidden = !show; cb.classList.toggle('on', show); if (show) ci.focus(); else wrap.querySelector('.cmpview').innerHTML = ''; };
@@ -687,21 +687,31 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
         cdl.innerHTML = ''; cmpMap = {};
         var A = appPts(p), ma = markOf(p), rows = [];
         if (!A || ma === undefined) return;
-        L.forEach(function (q) {
-          if (q.id === p.id) return;
+        var hname = (curHorse && curHorse.horse && curHorse.horse.name) || 'This horse';
+        var own = ((curHorse && curHorse.scans) || []).filter(function (q) { return q.id !== p.id; }), ownIds = {};
+        own.forEach(function (q) { ownIds[q.id] = 1; });
+        var add = function (q, mine) {
           var B = appPts(q), mb = markOf(q); if (!B || mb === undefined) return;
-          var r1 = TSNShape.compareBacks(A, B, ma, mb), r2 = TSNShape.compareBacks(A, B), r3 = TSNShape.compareBacks(A, B, undefined, undefined, 10);
-          rows.push({ q: q, s1: r1.length ? TSNShape.scoreFromRms(r1.rms) : -1, s2: r2.length ? TSNShape.scoreFromRms(r2.rms) : -1, s3: r3 && r3.length ? TSNShape.scoreFromRms(r3.rms) : -1 });
-        });
-        rows.sort(function (x, y) { return y.s1 - x.s1; });
+          var r1 = TSNShape.compareBacks(A, B, ma, mb), r2 = TSNShape.compareBacks(A, B), r3 = TSNShape.compareBacks(A, B, undefined, undefined, mine ? 15 : 10);
+          rows.push({ q: q, mine: mine, s1: r1.length ? TSNShape.scoreFromRms(r1.rms) : -1, s2: r2.length ? TSNShape.scoreFromRms(r2.rms) : -1, s3: r3 && r3.length ? TSNShape.scoreFromRms(r3.rms) : -1 });
+        };
+        own.forEach(function (q) { add(q, true); });
+        var others = [];
+        L.forEach(function (q) { if (q.id !== p.id && !ownIds[q.id]) others.push(q); });
+        var n0 = rows.length;
+        others.forEach(function (q) { add(q, false); });
+        var tail = rows.splice(n0).sort(function (x, y) { return y.s1 - x.s1; });
+        rows = rows.concat(tail);
         rows.forEach(function (o) {
           var pc = function (v) { return v < 0 ? '–' : v + '%'; };
-          var label = ((o.q.horse && o.q.horse.name) || 'Horse') + ' – anchored ' + pc(o.s1) + ' · best-fit slide ' + pc(o.s2) + ' · best-fit ±10 ' + pc(o.s3);
+          var label = o.mine
+            ? hname + ' · ' + tstr(o.q.created_at) + ' (same horse) – anchored ' + pc(o.s1) + ' · best-fit slide ' + pc(o.s2) + ' · best-fit ±15 ' + pc(o.s3)
+            : ((o.q.horse && o.q.horse.name) || 'Horse') + ' – anchored ' + pc(o.s1) + ' · best-fit slide ' + pc(o.s2) + ' · best-fit ±10 ' + pc(o.s3);
           if (cmpMap[label]) return; cmpMap[label] = o.q;
           var opt = document.createElement('option'); opt.value = label; cdl.appendChild(opt);
         });
       }); });
-      ci.addEventListener('change', function () { var q = cmpMap[ci.value]; if (q) drawMethods(p, q, wrap.querySelector('.cmpview')); });
+      ci.addEventListener('change', function () { var q = cmpMap[ci.value]; if (q) drawMethods(p, q, wrap.querySelector('.cmpview'), !!ownIds[q.id]); });
     })();
     redraw(); drawPhoto();
     return { el: el, p: p, redraw: redraw };
@@ -732,15 +742,18 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
       '</svg><p class="legend">T13–15 marks ' + (Math.abs(xa - xb) < 0.25 ? 'on the same spot' : Math.abs(xa - xb).toFixed(1) + ' cm apart') + '. Compared over ' + Math.round(c.length) + ' cm (shaded).</p>' +
       (!anchored && Math.abs(xa - xb) > 5 ? '<p class="legend" style="color:#b3261e;font-weight:600">Marks more than 5 cm apart: check the fit or the marks.</p>' : '');
   }
-  function drawMethods(a, b, box) {
+  function drawMethods(a, b, box, mine) {
     var A = appPts(a), B = appPts(b), ma = markOf(a), mb = markOf(b);
     if (!A || !B) { box.innerHTML = '<p class="legend">Both scans need points to compare.</p>'; return; }
     if (ma === undefined || mb === undefined) { box.innerHTML = '<p class="legend">Both scans need a T13–15 mark to compare the two methods.</p>'; return; }
-    var na = esc((a.horse && a.horse.name) || 'This scan'), nb = esc((b.horse && b.horse.name) || 'Other');
+    var hn = (curHorse && curHorse.horse && curHorse.horse.name) || 'This horse';
+    var na = esc(mine ? hn + ' · ' + tstr(a.created_at) : (a.horse && a.horse.name) || 'This scan'), nb = esc(mine ? hn + ' · ' + tstr(b.created_at) : (b.horse && b.horse.name) || 'Other');
     var M = [
       { t: 'Anchored at T13–15 (before)', d: 'Marks lined up at the same height, then slid up to 5 cm; the height stays pinned at the marks.', c: TSNShape.compareBacks(A, B, ma, mb), an: true },
       { t: 'Best-fit slide (no anchor)', d: 'Slid up to 5 cm from where the scans start; height and sideways lean fitted over the whole surface.', c: TSNShape.compareBacks(A, B), an: false },
-      { t: 'Best-fit slide ±10 cm (the app now)', d: 'Slid up to 10 cm from where the scans start; height and sideways lean fitted over the whole surface. Marks more than 5 cm apart are flagged.', c: TSNShape.compareBacks(A, B, undefined, undefined, 10), an: false },
+      mine
+        ? { t: 'Best-fit slide ±15 cm (the app now, same horse)', d: 'Slid up to 15 cm from where the scans start; height and sideways lean fitted over the whole surface. Marks more than 5 cm apart are flagged.', c: TSNShape.compareBacks(A, B, undefined, undefined, 15), an: false }
+        : { t: 'Best-fit slide ±10 cm (the app now)', d: 'Slid up to 10 cm from where the scans start; height and sideways lean fitted over the whole surface. Marks more than 5 cm apart are flagged.', c: TSNShape.compareBacks(A, B, undefined, undefined, 10), an: false },
     ];
     box.innerHTML = '<p class="legend"><b class="a">' + na + '</b> (green, red mark) and <b class="b">' + nb + '</b> (orange, yellow mark).</p><div class="meth">' + M.map(function (m, i) {
       var ok = m.c.length > 0;

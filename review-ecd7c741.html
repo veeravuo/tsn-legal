@@ -57,6 +57,8 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
 /* review mode */
 .rv{display:flex;align-items:flex-start}
 #rail{flex:0 0 260px;position:sticky;top:61px;height:calc(100vh - 61px);overflow-y:auto;padding:20px 12px 100px 18px;border-right:1px solid var(--line);background:var(--soft)}
+.bbar{display:flex;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--soft)}
+.bbar .n{font-size:13px;color:var(--mid)}
 #rail h2{font-size:13px;font-weight:600;color:var(--mid);margin:0 8px 14px}
 #rail .grp{font-size:12px;color:var(--muted);margin:16px 8px 6px}
 .qh{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:8px;font-size:14px;text-align:left}
@@ -185,13 +187,14 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
 <header class="bar">
 <div class="brand">The Saddle Network <span>Review</span></div>
 <nav class="seg" id="modes" aria-label="Mode">
-<button data-m="review" class="on">Review</button><button data-m="horses">Horses</button><button data-m="scans">Scans</button><button data-m="inbox">Inbox</button>
+<button data-m="review" class="on">Review</button><button data-m="browse">Browse</button><button data-m="horses">Horses</button><button data-m="scans">Scans</button><button data-m="inbox">Inbox</button>
 </nav>
 <label class="find"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="q" placeholder="Find a horse" aria-label="Find a horse"></label>
 <div class="prog" id="prog"></div>
 <button class="out" id="out">Sign out</button>
 </header>
 
+<div id="bbar" class="bbar" hidden></div>
 <div id="m-review" class="rv">
 <aside id="rail" aria-label="Up next"></aside>
 <main id="hz"><p class="empty">Loading…</p></main>
@@ -374,8 +377,9 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
   function setMode(m) {
     MODE = m;
     [].forEach.call($('modes').children, function (b) { b.classList.toggle('on', b.dataset.m === m); });
-    $('m-review').hidden = m !== 'review'; $('m-horses').hidden = m !== 'horses'; $('m-scans').hidden = m !== 'scans'; $('m-inbox').hidden = m !== 'inbox';
-    $('dec').hidden = m !== 'review' || !CUR;
+    $('m-review').hidden = m !== 'review' && m !== 'browse'; $('rail').hidden = m === 'browse'; $('bbar').hidden = m !== 'browse'; $('m-horses').hidden = m !== 'horses'; $('m-scans').hidden = m !== 'scans'; $('m-inbox').hidden = m !== 'inbox';
+    $('dec').hidden = (m !== 'review' && m !== 'browse') || !CUR;
+    if (m === 'browse') startBrowse();
     if (m === 'horses') drawHorses();
     if (m === 'scans') drawScans();
     if (m === 'inbox') drawInbox();
@@ -416,7 +420,31 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
     $('rail').innerHTML = html;
     [].forEach.call($('rail').querySelectorAll('.qh'), function (b) { b.onclick = function () { openHorse(b.dataset.id); }; });
   }
+  // ---- Browse (Veera, 1 Jan 2027): a random horse at a time, filtered by Approved / Has saddle; Space = next ----
+  var BF = { approved: false, saddle: false }, BORDER = [];
+  function browseList() { return (HORSES || []).filter(function (h) { return (!BF.approved || h.approved) && (!BF.saddle || h.saddle); }); }
+  function drawBbar() {
+    var L = browseList();
+    $('bbar').innerHTML = '<div class="seg sm">' + [['approved', 'Approved'], ['saddle', 'Has saddle']].map(function (f) { return '<button data-b="' + f[0] + '" aria-pressed="' + BF[f[0]] + '" class="' + (BF[f[0]] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</div>' +
+      '<span class="n">' + L.length + ' horses</span><button class="btn line" id="bnext">Next <kbd>Space</kbd></button>';
+    [].forEach.call($('bbar').querySelectorAll('[data-b]'), function (b) { b.onclick = function () { BF[b.dataset.b] = !BF[b.dataset.b]; BORDER = []; drawBbar(); nextBrowse(); }; });
+    $('bnext').onclick = function () { nextBrowse(); };
+  }
+  // random order without repeats until every horse in the filter has been shown
+  function nextBrowse() {
+    var L = browseList(), cur = curHorse && curHorse.horse && curHorse.horse.id;
+    if (!L.length) { curHorse = null; CUR = null; $('dec').hidden = true; $('hz').innerHTML = '<p class="empty">No horses match these filters.</p>'; return; }
+    BORDER = BORDER.filter(function (id) { return L.some(function (h) { return h.id === id; }); });
+    if (!BORDER.length) { BORDER = L.map(function (h) { return h.id; }).filter(function (id) { return id !== cur || L.length === 1; }); for (var i = BORDER.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = BORDER[i]; BORDER[i] = BORDER[j]; BORDER[j] = t; } }
+    openHorse(BORDER.shift());
+  }
+  function startBrowse() {
+    drawBbar();
+    var cur = curHorse && curHorse.horse && curHorse.horse.id;
+    if (!cur || !browseList().some(function (h) { return h.id === cur; })) nextBrowse();
+  }
   function nextHorse(skip) {
+    if (MODE === 'browse') return nextBrowse();
     var cur = curHorse && curHorse.horse && curHorse.horse.id;
     if (skip && cur && SKIPPED.indexOf(cur) < 0) SKIPPED.push(cur);
     var all = queue(), at = all.findIndex(function (h) { return h.id === cur; });
@@ -428,7 +456,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
 
   // ---- one horse ----
   function openHorse(id, scanId) {
-    if (MODE !== 'review') setMode('review');
+    if (MODE !== 'review' && MODE !== 'browse') setMode('review');
     $('hz').innerHTML = '<p class="empty">Loading…</p>';
     return call({ action: 'horse', id: id }).then(function (j) {
       curHorse = j;
@@ -806,7 +834,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
     }).catch(function (e) { [].forEach.call(bs, function (b) { b.disabled = false; }); fail(e, 'That didn’t save. Try again.'); });
   }
   document.addEventListener('keydown', function (e) {
-    if (MODE !== 'review' || !curHorse || e.altKey || e.ctrlKey || e.metaKey) return;
+    if ((MODE !== 'review' && MODE !== 'browse') || !curHorse || e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     if (document.querySelector('.ed-wrap')) return;
     var n = curHorse.scans.length, k = e.key.toLowerCase(), D = $('dec');

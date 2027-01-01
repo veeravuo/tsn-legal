@@ -738,9 +738,9 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
     if (ma === undefined || mb === undefined) { box.innerHTML = '<p class="legend">Both scans need a T13–15 mark to compare the two methods.</p>'; return; }
     var na = esc((a.horse && a.horse.name) || 'This scan'), nb = esc((b.horse && b.horse.name) || 'Other');
     var M = [
-      { t: 'Anchored at T13–15 (the app now)', d: 'Marks lined up at the same height, then slid up to 5 cm; the height stays pinned at the marks.', c: TSNShape.compareBacks(A, B, ma, mb), an: true },
+      { t: 'Anchored at T13–15 (before)', d: 'Marks lined up at the same height, then slid up to 5 cm; the height stays pinned at the marks.', c: TSNShape.compareBacks(A, B, ma, mb), an: true },
       { t: 'Best-fit slide (no anchor)', d: 'Slid up to 5 cm from where the scans start; height and sideways lean fitted over the whole surface.', c: TSNShape.compareBacks(A, B), an: false },
-      { t: 'Best-fit slide ±10 cm (being tried)', d: 'Slid up to 10 cm from where the scans start; height and sideways lean fitted over the whole surface. Marks more than 5 cm apart are flagged.', c: TSNShape.compareBacks(A, B, undefined, undefined, 10), an: false },
+      { t: 'Best-fit slide ±10 cm (the app now)', d: 'Slid up to 10 cm from where the scans start; height and sideways lean fitted over the whole surface. Marks more than 5 cm apart are flagged.', c: TSNShape.compareBacks(A, B, undefined, undefined, 10), an: false },
     ];
     box.innerHTML = '<p class="legend"><b class="a">' + na + '</b> (green, red mark) and <b class="b">' + nb + '</b> (orange, yellow mark).</p><div class="meth">' + M.map(function (m, i) {
       var ok = m.c.length > 0;

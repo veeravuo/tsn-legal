@@ -118,6 +118,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
 .cmp input{width:100%;max-width:420px;padding:8px 12px;border:1px solid #e0e2de;border-radius:9px;font-size:14px}
 .cmp .legend{font-size:13px;margin:10px 0 8px;color:var(--mid)}.cmp .legend b.a{color:#3d8f87}.cmp .legend b.b{color:#b5674c}
 .cmpview .back,.rawbox{background:var(--stage);height:420px;border-radius:14px;overflow:hidden;padding:0}
+.meth{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}.meth .back{height:300px;margin-top:10px}
 .cmpview .back iframe,.rawbox iframe{display:block;width:100%;height:100%;border:0}
 .empty{color:var(--muted);padding:40px 0}
 /* bottom decision bar */
@@ -223,6 +224,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
 <script src="viewer3d.js"></script>
 <script src="review-edit.js"></script>
 <script src="review-compare.js"></script>
+<script src="review-shape.js"></script>
 <script src="raw-cloud.js"></script>
 <script src="review-raw.js"></script>
 <script>
@@ -544,7 +546,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
     var m = other ? matchOf(p, other) : null;
     el.innerHTML = '<div class="stage' + (other ? '' : ' one') + '">' +
       '<section class="pn"><div class="ph"><span class="t">This scan</span><span class="r">' + tstr(p.created_at) +
-      '<button class="pb t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button><button class="pb edit">Edit points</button></span></div><div class="vw" id="vwA"></div><div class="pf">' + facts(p) + '</div></section>' +
+      '<button class="pb t18">' + (p.anchor ? 'Move T13–15' : 'Mark T13–15') + '</button><button class="pb edit">Edit points</button><button class="pb cmpb">Compare to another horse</button></span></div><div class="vw" id="vwA"></div><div class="pf">' + facts(p) + '</div></section>' +
       (other ? '<section class="pn ss"><div class="ph"><span class="t">' + otherTitle + '</span><span class="r">' + tstr(other.created_at) + (m != null ? '<span class="pill">Match ' + m + '%</span>' : '') + '</span></div><div class="vw" id="vwB"></div><div class="pf">' + facts(other) + '</div></section>' : '') +
       '</div>' +
       '<div class="below">' +
@@ -554,7 +556,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
       (p.photo_url ? '<button class="spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button>' : '') +
       '<button class="rawb">Show raw</button>' +
       (p.dense_tag ? '<button class="usd">' + (p.uses_dense ? 'Stop using new grid' : 'Use new grid') + '</button>' : '') +
-      '<button class="cmpb">Compare to another horse</button></div>' +
+      '</div>' +
       '<div class="spbar" hidden><span>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span><button class="spn-ok">Save spine</button><button class="spn-x" style="color:var(--mid);font-weight:500">Cancel</button></div>' +
       '<div class="info"><span class="usdinfo">' + (p.uses_dense ? 'Uses the new grid (' + esc(p.dense_tag) + ')' : p.dense_tag ? '2.5 cm grid: ' + esc(p.dense_tag) : 'No 2.5 cm grid yet') + '</span>' +
       (p.dense_offset ? ' · grid placed ' + (p.dense_offset / 10) + ' cm from the usual window' : '') + '<br><span class="edinfo">' + (p.edit ? 'Edited: ' + esc(p.edit.action) : '') + '</span>' +
@@ -562,7 +564,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
       '<div><div class="lbl">Tags</div><div class="chips">' + TAGS.map(function (t) { return '<button class="chip' + ((p.tags || []).indexOf(t) >= 0 ? ' on' : '') + '">' + esc(t) + '</button>'; }).join('') + '</div><div class="info tagsave"></div></div>' +
       '</div></div>' +
       '<div class="xbox rawwrap" hidden><div class="lbl rawinfo"></div><div class="rawbox"></div></div>' +
-      '<div class="xbox cmp" hidden><input placeholder="Compare to… (type a horse name)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
+      '<div class="xbox cmp" hidden><input placeholder="Compare to… (type a horse name; the list shows anchored % · best-fit slide %)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
     var vA = el.querySelector('#vwA'), vB = el.querySelector('#vwB');
     function redraw() { paintView(vA, p); if (vB) paintView(vB, other); }
     // Show raw: the whole point cloud of the scan before cutting, made in the browser from the raw scan file
@@ -683,26 +685,74 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
       cb.onclick = function () { var show = wrap.hidden; wrap.hidden = !show; cb.classList.toggle('on', show); if (show) ci.focus(); else wrap.querySelector('.cmpview').innerHTML = ''; };
       ci.addEventListener('focus', function () { ci.value = ''; approvedList().then(function (L) {
         cdl.innerHTML = ''; cmpMap = {};
-        if (!p.anchor) return;
-        var A = gridOf(p), rows = [];
-        if (!A) return;
+        var A = appPts(p), ma = markOf(p), rows = [];
+        if (!A || ma === undefined) return;
         L.forEach(function (q) {
-          if (q.id === p.id || !q.anchor) return;
-          var B = gridOf(q); if (!B) return;
-          var r = TSNCompare(sparse(A), sparse(B), q.anchor.x - p.anchor.x, spineH(A, p.anchor.x) - spineH(B, q.anchor.x));
-          rows.push({ q: q, score: r ? r.score : -1 });
+          if (q.id === p.id) return;
+          var B = appPts(q), mb = markOf(q); if (!B || mb === undefined) return;
+          var r1 = TSNShape.compareBacks(A, B, ma, mb), r2 = TSNShape.compareBacks(A, B);
+          rows.push({ q: q, s1: r1.length ? TSNShape.scoreFromRms(r1.rms) : -1, s2: r2.length ? TSNShape.scoreFromRms(r2.rms) : -1 });
         });
-        rows.sort(function (x, y) { return y.score - x.score; });
+        rows.sort(function (x, y) { return y.s1 - x.s1; });
         rows.forEach(function (o) {
-          var label = ((o.q.horse && o.q.horse.name) || 'Horse') + ' – ' + (o.score < 0 ? 'can’t compare' : o.score + '%');
+          var pc = function (v) { return v < 0 ? '–' : v + '%'; };
+          var label = ((o.q.horse && o.q.horse.name) || 'Horse') + ' – anchored ' + pc(o.s1) + ' · best-fit slide ' + pc(o.s2);
           if (cmpMap[label]) return; cmpMap[label] = o.q;
           var opt = document.createElement('option'); opt.value = label; cdl.appendChild(opt);
         });
       }); });
-      ci.addEventListener('change', function () { var q = cmpMap[ci.value]; if (q) drawCompare(p, q, wrap.querySelector('.cmpview')); });
+      ci.addEventListener('change', function () { var q = cmpMap[ci.value]; if (q) drawMethods(p, q, wrap.querySelector('.cmpview')); });
     })();
     redraw(); drawPhoto();
     return { el: el, p: p, redraw: redraw };
+  }
+
+  // ---- Two comparison methods side by side (Veera, 1 Jan 2027) ----
+  // Both use the app's own code (review-shape.js = the app's src/shape.ts), on the points the app uses (the review's
+  // edited points, else the stored ones) and the T13-15 mark as a cut number, so the % is what the app would show.
+  function appPts(q) { var g = (q.edit && q.edit.points) || (q.shape && q.shape.points); if (!g || !g.length) return null; return g.length === 19 ? sparse(g) : g; }
+  function markOf(q) { if (!q.anchor) return undefined; return Number.isInteger(q.anchor.i) ? q.anchor.i : Math.round(q.anchor.x / 5); }
+  function yOn(side, x) { if (!side.length) return 0; if (x <= side[0].x) return side[0].y; for (var k = 0; k < side.length - 1; k++) if (x <= side[k + 1].x) { var t = (x - side[k].x) / ((side[k + 1].x - side[k].x) || 1); return side[k].y + (side[k + 1].y - side[k].y) * t; } return side[side.length - 1].y; }
+  function sideSvg(c, A, B, ma, mb, anchored) {
+    var mid = Math.floor(A[0].length / 2), first = A.filter(function (r) { return r[mid][3] !== 0; })[0];
+    if (!first || !c.sideA.length || !c.sideB.length) return '';
+    var start = first[mid][0] - c.sideA[0].x;
+    var slide = anchored ? c.shift + (B[mb][mid][0] - A[ma][mid][0]) : c.shift;
+    var xa = A[ma][mid][0] - start, xb = B[mb][mid][0] - slide - start;
+    var pts = c.sideA.concat(c.sideB), xs = pts.map(function (q) { return q.x; }), ys = pts.map(function (q) { return q.y; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var W = 360, H = 150, k = Math.min((W - 30) / Math.max(x1 - x0, 1), (H - 40) / Math.max(y1 - y0, 1)), ox = (W - (x1 - x0) * k) / 2, oy = H / 2 + (y0 + y1) / 2 * k;
+    function X(x) { return (ox + (x - x0) * k).toFixed(1); } function Y(y) { return (oy - y * k).toFixed(1); }
+    function line(side, col) { return '<path d="' + side.map(function (q, i) { return (i ? 'L' : 'M') + X(q.x) + ' ' + Y(q.y); }).join('') + '" fill="none" stroke="' + col + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'; }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;display:block;background:#1c1c1c;border-radius:10px">' +
+      '<rect x="' + X(0) + '" y="6" width="' + (c.length * k).toFixed(1) + '" height="' + (H - 12) + '" fill="#fff" fill-opacity="0.07"/>' +
+      line(c.sideA, '#7acec4') + line(c.sideB, '#e6a98f') +
+      '<circle cx="' + X(xa) + '" cy="' + Y(yOn(c.sideA, xa)) + '" r="5" fill="#e5322d" stroke="#fff" stroke-width="1.2"/>' +
+      '<circle cx="' + X(xb) + '" cy="' + Y(yOn(c.sideB, xb)) + '" r="5" fill="#ffd23f" stroke="#fff" stroke-width="1.2"/>' +
+      '</svg><p class="legend">T13–15 marks ' + (Math.abs(xa - xb) < 0.25 ? 'on the same spot' : Math.abs(xa - xb).toFixed(1) + ' cm apart') + '. Compared over ' + Math.round(c.length) + ' cm (shaded).</p>';
+  }
+  function drawMethods(a, b, box) {
+    var A = appPts(a), B = appPts(b), ma = markOf(a), mb = markOf(b);
+    if (!A || !B) { box.innerHTML = '<p class="legend">Both scans need points to compare.</p>'; return; }
+    if (ma === undefined || mb === undefined) { box.innerHTML = '<p class="legend">Both scans need a T13–15 mark to compare the two methods.</p>'; return; }
+    var na = esc((a.horse && a.horse.name) || 'This scan'), nb = esc((b.horse && b.horse.name) || 'Other');
+    var M = [
+      { t: 'Anchored at T13–15 (the app now)', d: 'Marks lined up at the same height, then slid up to 5 cm; the height stays pinned at the marks.', c: TSNShape.compareBacks(A, B, ma, mb), an: true },
+      { t: 'Best-fit slide (no anchor)', d: 'Slid up to 5 cm from where the scans start; height and sideways lean fitted over the whole surface.', c: TSNShape.compareBacks(A, B), an: false },
+    ];
+    box.innerHTML = '<p class="legend"><b class="a">' + na + '</b> (green, red mark) and <b class="b">' + nb + '</b> (orange, yellow mark).</p><div class="meth">' + M.map(function (m, i) {
+      var ok = m.c.length > 0;
+      return '<div><div class="lbl">' + m.t + '</div><p class="legend" style="margin-top:2px">' + m.d + '</p>' +
+        (ok ? '<p style="font-size:20px;font-weight:700;margin:6px 0 8px">Match ' + TSNShape.scoreFromRms(m.c.rms) + '%</p>' + sideSvg(m.c, A, B, ma, mb, m.an) + '<div class="back" data-m="' + i + '"></div>'
+          : '<p class="legend">These two backs overlap by less than 30 cm with this method.</p>') + '</div>';
+    }).join('') + '</div>';
+    M.forEach(function (m, i) {
+      var holder = box.querySelector('.back[data-m="' + i + '"]'), g = holder && TSNShape.wholeGrids(m.c);
+      if (!g) return;
+      var html = VTPL().split('__CTRL__').join(JSON.stringify(g.a)).split('__OV__').join(JSON.stringify(g.b)).split('__CUT__').join(String(g.band[0]))
+        .split('__HINT__').join('""').split('__PHOTO__').join('null').split('__UV__').join('null');
+      var f = document.createElement('iframe'); f.title = m.t; f.setAttribute('srcdoc', html); holder.appendChild(f);
+    });
   }
 
   // ---- bottom bar: the decision on the scan you're on ----

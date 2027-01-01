@@ -117,6 +117,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .xbox{margin-top:20px}
 .xbox .vw{border-radius:14px;overflow:hidden}
+.mvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}.mvrow .mvinfo{flex:1;min-width:220px;font-size:14px}.mvwrap:focus{outline:none}.mvview{height:360px;margin-top:6px}.mvview iframe{width:100%;height:100%;border:0}
 .cmp input{width:100%;max-width:420px;padding:8px 12px;border:1px solid #e0e2de;border-radius:9px;font-size:14px}
 .cmp .legend{font-size:13px;margin:10px 0 8px;color:var(--mid)}.cmp .legend b.a{color:#3d8f87}.cmp .legend b.b{color:#b5674c}
 .cmpview .back,.rawbox{background:var(--stage);height:420px;border-radius:14px;overflow:hidden;padding:0}
@@ -336,7 +337,12 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
   function DENSE() { return VIEW.surf === 'grid'; }
   // Lines are always drawn from the 2.5 cm grid when the shown shape comes from it; the 90 points only say where the cuts are and what is compared (sparse() below)
   // a scan switched to its best-covered blanket: that blanket is its 2.5 cm grid from then on
-  function blanketOf(q) { if (!(q.uses_dense && q.edit && /blanket/.test(q.edit.action || ''))) return null; return (q.extra || []).filter(function (x) { return /blanket/i.test(x.action); })[0] || null; }
+  function blanketOf(q) {
+    if (!(q.uses_dense && q.edit && /blanket/.test(q.edit.action || ''))) return null;
+    var X = q.extra || [];
+    if (/blanket moved/.test(q.edit.action)) return X.filter(function (x) { return /^Moved blanket/.test(x.action); })[0] || null; // moved by hand in Move blanket
+    return X.filter(function (x) { return /blanket/i.test(x.action) && !/^Moved blanket/.test(x.action); })[0] || null;
+  }
   function gridOf(q) { var bk = blanketOf(q); if (bk) return bk.points; if (DENSE()) return isDense(q) ? q.test.points : null; if (q.uses_dense && isDense(q)) return q.test.points; return (q.edit && q.edit.points) || (q.shape && q.shape.points) || []; }
   function spineH(g, x) {
     var m = Math.floor(g[0].length / 2), P = g.map(function (r) { return r[m]; }).filter(function (q) { return q[3] !== 0; }); if (!P.length) return 0;
@@ -567,6 +573,58 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
     return r ? r.score : null;
   }
 
+  // ---- Move blanket helpers ----
+  // the look surface: rows every 1 cm along (points[k][0][0] cm from the usual window), 51 points across every 1 cm from the
+  // spine (-25..25 cm); 4th number > 0 = shown. The blanket at offset off (mm from the usual window): cut k at off + 25k mm,
+  // point jj at -16 + 2jj cm across = look column 9 + 2jj. Heights between rows are read straight between the two rows.
+  function shapeOffset(p) { return (p.shape && p.shape.dense && Number(p.shape.dense.offsetMm)) || 0; }
+  function lookRange(L) { var s0 = Math.round(L.points[0][0][0] * 10), s1 = Math.round(L.points[L.points.length - 1][0][0] * 10); return { lo: Math.max(-300, Math.ceil((s0 - 150) / 5) * 5), hi: Math.min(400, Math.floor((s1 - 300) / 5) * 5), s0: s0, s1: s1 }; }
+  function readBlanket(L, off) {
+    var P = L.points, U = L.overlay, s0 = P[0][0][0] * 10, grid = [], uv19 = U ? [] : null, mn = Infinity;
+    for (var k = 0; k < 19; k++) {
+      var f = (off + 25 * k - s0) / 10, k0 = Math.floor(f + 1e-9), t = f - k0, row = [], urow = [];
+      for (var jj = 0; jj < 17; jj++) {
+        var j = 9 + 2 * jj, a = P[k0] && P[k0][j], b = P[k0 + 1] && P[k0 + 1][j], h = null, u = null;
+        if (a && a[3] > 0 && (t < 1e-6 || (b && b[3] > 0))) { h = t < 1e-6 ? a[1] : a[1] * (1 - t) + b[1] * t; }
+        if (U && U[k0] && U[k0][j]) { var ua = U[k0][j], ub = (U[k0 + 1] && U[k0 + 1][j]) || ua; u = [ua[0] * (1 - t) + ub[0] * t, ua[1] * (1 - t) + ub[1] * t]; }
+        if (h != null && h < mn) mn = h;
+        row.push(h); urow.push(u || [0, 0]);
+      }
+      grid.push(row); if (uv19) uv19.push(urow);
+    }
+    if (!isFinite(mn)) mn = 0;
+    var g = grid.map(function (r, k) { return r.map(function (h, jj) { return h == null ? [2.5 * k, 0, -16 + 2 * jj, 0] : [2.5 * k, Math.round((h - mn) * 100) / 100, -16 + 2 * jj, 1]; }); });
+    var pts90 = sparse(g).map(function (r, k) { return r.map(function (q) { return [5 * k, q[1], q[2], q[3]]; }); });
+    var seen = 0; pts90.forEach(function (r) { r.forEach(function (q) { if (q[3]) seen++; }); });
+    var uv10 = uv19 ? sparse(uv19) : null;
+    return { grid: g, pts90: pts90, seen: seen, uv19: uv19, uv10: uv10 };
+  }
+  // where the T13-15 mark sits, in mm from the usual window (null without a mark)
+  function markAbs(p) {
+    var a = p.anchor; if (!a || typeof a.x !== 'number') return null;
+    if (typeof a.off_mm === 'number') return a.off_mm + a.x * 10;
+    if (p.uses_dense && a.u === -1) return p.dense_offset + a.x * 10; // moved with "Use new grid"
+    return shapeOffset(p) + a.x * 10;
+  }
+  var STRIP = { W: 720, H: 190, pad: 16 };
+  function xToMm(svg, x) { return +svg.dataset.m0 + (x - STRIP.pad) / +svg.dataset.k; }
+  // the whole back from the side (spine line of the look surface), the blanket window shaded, and the coverage bars below
+  function blanketStrip(L, off, cov, best, proc, mark) {
+    var P = L.points, mid = Math.floor(P[0].length / 2), rg = lookRange(L), m0 = rg.s0, m1 = rg.s1;
+    var k = (STRIP.W - 2 * STRIP.pad) / Math.max(1, m1 - m0), X = function (mm) { return (STRIP.pad + (mm - m0) * k).toFixed(1); };
+    var top = P.map(function (r) { var q = r[mid]; return q[3] > 0 ? [q[0] * 10, q[1]] : null; }), hs = top.filter(Boolean).map(function (q) { return q[1]; });
+    var h0 = Math.min.apply(null, hs), h1 = Math.max.apply(null, hs), Y = function (h) { return (100 - (h - h0) / Math.max(h1 - h0, 1) * 70).toFixed(1); };
+    var d = '', pen = false; top.forEach(function (q) { if (!q) { pen = false; return; } d += (pen ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1]); pen = true; });
+    var lo = Math.min.apply(null, cov.map(function (c) { return c[1]; })), bars = cov.map(function (c) { var hgt = 3 + (best > lo ? (c[1] - lo) / (best - lo) : 1) * 41; return '<rect x="' + (+X(c[0] + 225) - 2) + '" y="' + (182 - hgt).toFixed(1) + '" width="4" height="' + hgt.toFixed(1) + '" fill="' + (c[1] === best ? '#7acec4' : '#9aa19c') + '"/>'; }).join('');
+    return '<svg viewBox="0 0 ' + STRIP.W + ' ' + STRIP.H + '" data-m0="' + m0 + '" data-k="' + k + '" style="width:100%;display:block;background:#1c1c1c;border-radius:10px;cursor:pointer">' +
+      '<rect x="' + X(off) + '" y="14" width="' + (450 * k).toFixed(1) + '" height="120" fill="#fff" fill-opacity="0.1" stroke="#fff" stroke-opacity="0.35"/>' +
+      '<path d="' + d + '" fill="none" stroke="#7acec4" stroke-width="2.4" stroke-linejoin="round"/>' +
+      (proc != null ? '<line x1="' + X(proc + 225) + '" x2="' + X(proc + 225) + '" y1="134" y2="184" stroke="#fff" stroke-dasharray="3 3" stroke-opacity="0.7"/>' : '') +
+      (mark != null ? '<line x1="' + X(mark) + '" x2="' + X(mark) + '" y1="14" y2="134" stroke="#e5322d" stroke-width="2"/>' : '') +
+      '<line x1="' + X(off + 225) + '" x2="' + X(off + 225) + '" y1="134" y2="184" stroke="#fa953d" stroke-width="2"/>' + bars +
+      '<text x="' + STRIP.pad + '" y="12" fill="#c8c8c8" font-size="11">withers side</text><text x="' + (STRIP.W - STRIP.pad) + '" y="12" fill="#c8c8c8" font-size="11" text-anchor="end">tail side</text></svg>';
+  }
+
   // ---- everything about one scan: the two 3D views, photo, tools, tags ----
   function scanView(p, other, ss) {
     var el = document.createElement('div');
@@ -584,6 +642,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
       (p.photo_url ? '<button class="spn">' + (p.spine ? 'Move spine' : 'Mark spine') + '</button>' : '') +
       '<button class="rawb">Show raw</button>' +
       (p.dense_tag ? '<button class="usd">' + (p.uses_dense ? 'Stop using new grid' : 'Use new grid') + '</button>' : '') +
+      (p.has_look ? '<button class="mvb">Move blanket</button>' : '') +
       '</div>' +
       '<div class="spbar" hidden><span>Drag the two pink points onto the spine: M at the mane end, T at the tail end.</span><button class="spn-ok">Save spine</button><button class="spn-x" style="color:var(--mid);font-weight:500">Cancel</button></div>' +
       '<div class="info"><span class="usdinfo">' + (p.uses_dense ? 'Uses the new grid (' + esc(p.dense_tag) + ')' : p.dense_tag ? '2.5 cm grid: ' + esc(p.dense_tag) : 'No 2.5 cm grid yet') + '</span>' +
@@ -591,6 +650,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
       (p.shape && typeof p.shape.tilted === 'number' ? (p.edit ? ' · ' : '') + 'phone tilted ' + Math.round(p.shape.tilted * 100) + '% of the scan' : '') + '</div></div>' +
       '<div><div class="lbl">Tags</div><div class="chips">' + TAGS.map(function (t) { return '<button class="chip' + ((p.tags || []).indexOf(t) >= 0 ? ' on' : '') + '">' + esc(t) + '</button>'; }).join('') + '</div><div class="info tagsave"></div></div>' +
       '</div></div>' +
+      '<div class="xbox mvwrap" hidden tabindex="-1"></div>' +
       '<div class="xbox rawwrap" hidden><div class="lbl rawinfo"></div><div class="rawbox"></div></div>' +
       '<div class="xbox cmp" hidden><input placeholder="Compare to… (this horse’s own scans first, then other horses; anchored · best-fit slide · best-fit ±15 same horse / ±10 other horses)" list="cmp-' + p.id + '"><datalist id="cmp-' + p.id + '"></datalist><div class="cmpview"></div></div>';
     var vA = el.querySelector('#vwA'), vB = el.querySelector('#vwB');
@@ -700,12 +760,66 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
         bt.disabled = true;
         call({ action: p.uses_dense ? 'unuse_dense' : 'use_dense', id: p.id }).then(function (j) {
           p.uses_dense = !p.uses_dense; p.edit = j.edit || null; if (j.anchor) p.anchor = j.anchor;
+          if (!p.uses_dense) p.extra = (p.extra || []).filter(function (x) { return !/^Moved blanket/.test(x.action); });
           bt.textContent = p.uses_dense ? 'Stop using new grid' : 'Use new grid';
           el.querySelector('.usdinfo').textContent = p.uses_dense ? 'Uses the new grid (' + p.dense_tag + ')' : '2.5 cm grid: ' + p.dense_tag;
           el.querySelector('.edinfo').textContent = p.edit ? 'Edited: ' + p.edit.action : '';
           redraw();
         }).catch(function (e) { fail(e, 'That didn’t save. Try again.'); }).then(function () { bt.disabled = false; });
       };
+    })();
+    // Move blanket (Veera, 1 Jan 2027): pick where along the back the 90-point blanket sits, read from the look surface
+    (function () {
+      var bt = el.querySelector('.mvb'), box = el.querySelector('.mvwrap'); if (!bt) return;
+      var off = null;
+      bt.onclick = function () {
+        if (!box.hidden) { box.hidden = true; box.innerHTML = ''; bt.classList.remove('on'); return; }
+        bt.classList.add('on'); box.hidden = false; box.innerHTML = '<div class="msg">Loading…</div>';
+        (p.look ? Promise.resolve() : call({ action: 'look', id: p.id }).then(function (j) { p.look = j; })).then(function () {
+          var blk = blanketOf(p); off = blk ? blk.offset_mm : p.uses_dense ? p.dense_offset : shapeOffset(p);
+          draw(); box.focus();
+        }).catch(function (e) { box.innerHTML = '<div class="msg">The look surface didn’t load. Try again.</div>'; fail(e, 'The look surface didn’t load. Try again.'); });
+      };
+      var R0 = function () { return lookRange(p.look); };
+      function draw() {
+        var rg = R0(), b = readBlanket(p.look, off), cov = [], best = 0;
+        for (var o = rg.lo; o <= rg.hi; o += 5) { var c = readBlanket(p.look, o).seen; cov.push([o, c]); if (c > best) best = c; }
+        var mark = markAbs(p), proc = p.dense_tag ? p.dense_offset : null;
+        box.innerHTML = '<div class="lbl">Move blanket</div>' + blanketStrip(p.look, off, cov, best, proc, mark) +
+          '<div class="mvrow"><button data-d="-5" aria-label="5 mm towards the withers">◀ 5 mm</button><span class="mvinfo"><b>' + (off / 10).toFixed(1) + ' cm</b> from the usual window · <b>' + b.seen + ' of 90</b> points seen' + (b.seen === best ? ' (best)' : '') + '</span><button data-d="5" aria-label="5 mm towards the tail">5 mm ▶</button>' +
+          '<button class="mvsave">Save this position</button><button class="mvx">Close</button></div>' +
+          '<div class="vw mvview"></div>' +
+          '<p class="legend">Click the chart or use ← → to move the blanket. Bars: how many of the 90 points are seen with the blanket there. Dashed line: where the processing put it. Red line: the T13–15 mark. Saving moves the mark with the blanket, to the nearest cut.</p>';
+        var svg = box.querySelector('svg');
+        svg.onclick = function (ev) { var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * svg.viewBox.baseVal.width; var o = Math.round((xToMm(svg, x) - 225) / 5) * 5; move(o - off); };
+        [].forEach.call(box.querySelectorAll('[data-d]'), function (x) { x.onclick = function () { move(+x.dataset.d); }; });
+        box.querySelector('.mvx').onclick = function () { bt.click(); };
+        box.querySelector('.mvsave').onclick = save;
+        var v = box.querySelector('.mvview'), f = document.createElement('iframe'); f.title = 'Blanket preview';
+        var ax = mark == null ? null : Math.max(0, Math.min(9, Math.round((mark - off) / 50))) * 5;
+        var ph = VIEW.photo && p.photo_url && b.uv19;
+        f.setAttribute('srcdoc', VTPL(false).split('__CTRL__').join(JSON.stringify(b.grid)).split('__OV__').join('null').split('__CUT__').join('1').split('__HINT__').join('""')
+          .split('\n}\nfunction distSeg(').join('\n' + anchorJs({ anchor: ax == null ? null : { x: ax } }) + '\n}\nfunction distSeg(')
+          .split('__PHOTO__').join(ph ? JSON.stringify(p.photo_url) : 'null').split('__UV__').join(ph ? JSON.stringify(b.uv19) : 'null'));
+        v.appendChild(f);
+      }
+      function move(d) { var rg = R0(), o = Math.max(rg.lo, Math.min(rg.hi, off + d)); if (o !== off) { off = o; draw(); box.focus(); } }
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); move(e.key === 'ArrowLeft' ? -5 : 5); }
+        else if (e.key === ' ') e.stopPropagation();
+      });
+      function save() {
+        var b = readBlanket(p.look, off), sb = box.querySelector('.mvsave'); sb.disabled = true; sb.textContent = 'Saving…';
+        call({ action: 'move_blanket', id: p.id, offset_mm: off, points: b.pts90, grid: b.grid, overlay: b.uv10 }).then(function (j) {
+          p.uses_dense = true; p.edit = j.edit; if (j.anchor) p.anchor = j.anchor;
+          p.extra = [j.extra].concat((p.extra || []).filter(function (x) { return !/^Moved blanket/.test(x.action); }));
+          var u = el.querySelector('.usd'); if (u) u.textContent = 'Stop using new grid';
+          el.querySelector('.usdinfo').textContent = 'Uses the new grid (blanket moved)';
+          el.querySelector('.edinfo').textContent = 'Edited: ' + j.edit.action;
+          redraw(); toast('Blanket saved at ' + (off / 10).toFixed(1) + ' cm');
+          sb.textContent = 'Saved'; setTimeout(function () { if (sb.isConnected) { sb.textContent = 'Save this position'; sb.disabled = false; } }, 1500);
+        }).catch(function (e) { sb.disabled = false; sb.textContent = 'Save this position'; fail(e, 'That didn’t save. Try again.'); });
+      }
     })();
     // Compare: this horse's own other scans first (any status, saddle or not), then every approved scan of other horses, best match first
     (function () {

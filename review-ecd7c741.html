@@ -436,11 +436,11 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
     [].forEach.call($('rail').querySelectorAll('.qh'), function (b) { b.onclick = function () { openHorse(b.dataset.id); }; });
   }
   // ---- Browse (Veera, 1 Jan 2027): a random horse at a time, filtered by Approved / Has saddle; Space = next ----
-  var BF = { approved: false, rejected: false, saddle: false, nosaddle: false }, BORDER = [];
-  function browseList() { return (HORSES || []).filter(function (h) { return (!BF.approved || h.approved) && (!BF.rejected || h.rejected) && (!BF.saddle || h.saddle) && (!BF.nosaddle || !h.saddle); }); }
+  var BF = { approved: false, rejected: false, saddle: false, nosaddle: false, oldgrid: false }, BORDER = [];
+  function browseList() { return (HORSES || []).filter(function (h) { return (!BF.approved || h.approved) && (!BF.rejected || h.rejected) && (!BF.saddle || h.saddle) && (!BF.nosaddle || !h.saddle) && (!BF.oldgrid || h.old_grid > 0); }); }
   function drawBbar() {
     var L = browseList();
-    $('bbar').innerHTML = '<div class="seg sm">' + [['approved', 'Approved'], ['rejected', 'Rejected'], ['saddle', 'Has saddle'], ['nosaddle', 'No saddle']].map(function (f) { return '<button data-b="' + f[0] + '" aria-pressed="' + BF[f[0]] + '" class="' + (BF[f[0]] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</div>' +
+    $('bbar').innerHTML = '<div class="seg sm">' + [['approved', 'Approved'], ['rejected', 'Rejected'], ['saddle', 'Has saddle'], ['nosaddle', 'No saddle'], ['oldgrid', 'Uses old grid']].map(function (f) { return '<button data-b="' + f[0] + '" aria-pressed="' + BF[f[0]] + '" class="' + (BF[f[0]] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</div>' +
       '<span class="n">' + L.length + ' horses</span><button class="btn line" id="bnext">Next <kbd>Space</kbd></button>';
     [].forEach.call($('bbar').querySelectorAll('[data-b]'), function (b) { b.onclick = function () { BF[b.dataset.b] = !BF[b.dataset.b]; BORDER = []; drawBbar(); nextBrowse(); }; });
     $('bnext').onclick = function () { nextBrowse(); };

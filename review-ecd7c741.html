@@ -749,9 +749,16 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
           : '<p class="legend">These two backs overlap by less than 30 cm with this method.</p>') + '</div>';
     }).join('') + '</div>';
     M.forEach(function (m, i) {
-      var holder = box.querySelector('.back[data-m="' + i + '"]'), g = holder && TSNShape.wholeGrids(m.c);
+      var holder = box.querySelector('.back[data-m="' + i + '"]'), g = holder && TSNShape.wholeGrids(m.c, A, B);
       if (!g) return;
-      var html = VTPL().split('__CTRL__').join(JSON.stringify(g.a)).split('__OV__').join(JSON.stringify(g.b)).split('__CUT__').join(String(g.band[0]))
+      // g.edge: one extra row at each end (each back's measured end, as long as the side line): drawn, but no dot or cut line
+      var E = g.edge ? 1 : 0;
+      var html = VTPL()
+        .split('var SU=NU>30?2:5').join('CS=1;var EDG=' + E + ';var SU=NU>30?2:5')
+        .split('for(var c=0;c<NU;c+=CS){if(c!==sel)runs').join('for(var c=EDG;c<NU-EDG;c+=CS){if(c!==sel)runs')
+        .split('for(var d2=0;d2<NU;d2+=CS)').join('for(var d2=EDG;d2<NU-EDG;d2+=CS)')
+        .split('for(var c0=0;c0<NU;c0++)').join('for(var c0=EDG;c0<NU-EDG;c0++)')
+        .split('for(var c=0;c<NU;c++){var pts=fine[').join('for(var c=EDG;c<NU-EDG;c++){var pts=fine[').split('__CTRL__').join(JSON.stringify(g.a)).split('__OV__').join(JSON.stringify(g.b)).split('__CUT__').join(String(g.band[0]))
         .split('__HINT__').join('""').split('__PHOTO__').join('null').split('__UV__').join('null');
       var f = document.createElement('iframe'); f.title = m.t; f.setAttribute('srcdoc', html); holder.appendChild(f);
     });

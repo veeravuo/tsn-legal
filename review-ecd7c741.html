@@ -117,6 +117,14 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .xbox{margin-top:20px}
 .xbox .vw{border-radius:14px;overflow:hidden}
+.cv{display:flex;gap:18px;flex-wrap:wrap;background:#1c1c1c;border-radius:14px;padding:16px;color:#e8e8e8}
+.cv3{flex:1.2 1 420px;min-width:320px}.cv2{flex:1 1 340px;min-width:300px}
+.cvtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.cvpc{font-size:18px}
+.cvview{height:420px}.cvview iframe{width:100%;height:100%;border:0}
+.pill2{border:1px solid #555;border-radius:14px;padding:4px 10px;margin-right:6px;font-size:12px;color:#e8e8e8;background:transparent}
+.pill2.a.on{border-color:#7acec4;background:rgba(122,206,196,.18)}.pill2.b.on{border-color:#d69a7c;background:rgba(214,154,124,.18)}
+.cvl{display:flex;justify-content:space-between;font-size:11px;color:#c8c8c8;margin-top:6px}.cvline{height:1px;background:rgba(255,255,255,.1);margin:12px 0 4px}
+.cv .legend{color:#c8c8c8}.cmpm{flex-wrap:wrap;display:inline-flex}
 .mvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}.mvrow .mvinfo{flex:1;min-width:220px;font-size:14px}.mvwrap:focus{outline:none}.mvview{height:360px;margin-top:6px}.mvview iframe{width:100%;height:100%;border:0}
 .cmp input{width:100%;max-width:420px;padding:8px 12px;border:1px solid #e0e2de;border-radius:9px;font-size:14px}
 .cmp .legend{font-size:13px;margin:10px 0 8px;color:var(--mid)}.cmp .legend b.a{color:#3d8f87}.cmp .legend b.b{color:#b5674c}
@@ -226,6 +234,7 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
 <div class="toast" id="aerr" role="status" hidden></div>
 </div>
 <script src="viewer3d.js"></script>
+<script src="review-view3d.js"></script>
 <script src="review-edit.js"></script>
 <script src="review-compare.js"></script>
 <script src="review-shape.js"></script>
@@ -884,40 +893,121 @@ kbd{font:500 11px Inter,sans-serif;color:var(--mid);background:#fff;border:1px s
       '</svg><p class="legend">T13–15 marks ' + (Math.abs(xa - xb) < 0.25 ? 'on the same spot' : Math.abs(xa - xb).toFixed(1) + ' cm apart') + '. Compared over ' + Math.round(c.length) + ' cm (shaded).</p>' +
       (!anchored && Math.abs(xa - xb) > 5 ? '<p class="legend" style="color:#b3261e;font-weight:600">Marks more than 5 cm apart: check the fit or the marks.</p>' : '');
   }
+  // ---- Compare (Veera, 1 Jan 2027): works like the app. Pick the method at the top; one 3D view you can turn with a
+  // dot on every cut, the side view and the cross section below it, all following the same dot. ----
   function drawMethods(a, b, box, mine) {
     var A = appPts(a), B = appPts(b), ma = markOf(a), mb = markOf(b);
     if (!A || !B) { box.innerHTML = '<p class="legend">Both scans need points to compare.</p>'; return; }
-    if (ma === undefined || mb === undefined) { box.innerHTML = '<p class="legend">Both scans need a T13–15 mark to compare the two methods.</p>'; return; }
+    if (ma === undefined || mb === undefined) { box.innerHTML = '<p class="legend">Both scans need a T13–15 mark to compare.</p>'; return; }
     var hn = (curHorse && curHorse.horse && curHorse.horse.name) || 'This horse';
-    var na = esc(mine ? hn + ' · ' + tstr(a.created_at) : (a.horse && a.horse.name) || 'This scan'), nb = esc(mine ? hn + ' · ' + tstr(b.created_at) : (b.horse && b.horse.name) || 'Other');
+    var na = mine ? hn + ' · ' + tstr(a.created_at) : (a.horse && a.horse.name) || 'This scan', nb = mine ? hn + ' · ' + tstr(b.created_at) : (b.horse && b.horse.name) || 'Other';
     var M = [
-      { t: 'Anchored at T13–15 (before)', d: 'Marks lined up at the same height, then slid up to 5 cm; the height stays pinned at the marks.', c: TSNShape.compareBacks(A, B, ma, mb), an: true },
-      { t: 'Best-fit slide (no anchor)', d: 'Slid up to 5 cm from where the scans start; height and sideways lean fitted over the whole surface.', c: TSNShape.compareBacks(A, B), an: false },
+      { t: 'Anchored at T13–15', d: 'Marks lined up at the same height, then slid up to 5 cm; the height stays pinned at the marks.', c: TSNShape.compareBacks(A, B, ma, mb), an: true },
+      { t: 'Best-fit slide', d: 'Slid up to 5 cm from where the scans start; height and sideways lean fitted over the whole surface.', c: TSNShape.compareBacks(A, B), an: false },
       mine
-        ? { t: 'Best-fit slide ±15 cm (the app now, same horse)', d: 'Slid up to 15 cm from where the scans start; height and sideways lean fitted over the whole surface. Marks more than 5 cm apart are flagged.', c: TSNShape.compareBacks(A, B, undefined, undefined, 15), an: false }
-        : { t: 'Best-fit slide ±10 cm (the app now)', d: 'Slid up to 10 cm from where the scans start; height and sideways lean fitted over the whole surface. Marks more than 5 cm apart are flagged.', c: TSNShape.compareBacks(A, B, undefined, undefined, 10), an: false },
+        ? { t: 'Best-fit ±15 cm (the app, same horse)', d: 'Slid up to 15 cm from where the scans start; height and sideways lean fitted over the whole surface.', c: TSNShape.compareBacks(A, B, undefined, undefined, 15), an: false }
+        : { t: 'Best-fit ±10 cm (the app)', d: 'Slid up to 10 cm from where the scans start; height and sideways lean fitted over the whole surface.', c: TSNShape.compareBacks(A, B, undefined, undefined, 10), an: false },
     ];
-    box.innerHTML = '<p class="legend"><b class="a">' + na + '</b> (green, red mark) and <b class="b">' + nb + '</b> (orange, yellow mark).</p><div class="meth">' + M.map(function (m, i) {
-      var ok = m.c.length > 0;
-      return '<div><div class="lbl">' + m.t + '</div><p class="legend" style="margin-top:2px">' + m.d + '</p>' +
-        (ok ? '<p style="font-size:20px;font-weight:700;margin:6px 0 8px">Match ' + TSNShape.scoreFromRms(m.c.rms) + '%</p>' + sideSvg(m.c, A, B, ma, mb, m.an) + '<div class="back" data-m="' + i + '"></div>'
-          : '<p class="legend">These two backs overlap by less than 30 cm with this method.</p>') + '</div>';
-    }).join('') + '</div>';
-    M.forEach(function (m, i) {
-      var holder = box.querySelector('.back[data-m="' + i + '"]'), g = holder && TSNShape.wholeGrids(m.c, A, B);
-      if (!g) return;
-      // g.edge: one extra row at each end (each back's measured end, as long as the side line): drawn, but no dot or cut line
-      var E = g.edge ? 1 : 0;
-      var html = VTPL()
-        .split('var SU=NU>30?2:5').join('CS=1;var EDG=' + E + ';var SU=NU>30?2:5')
-        .split('for(var c=0;c<NU;c+=CS){if(c!==sel)runs').join('for(var c=EDG;c<NU-EDG;c+=CS){if(c!==sel)runs')
-        .split('for(var d2=0;d2<NU;d2+=CS)').join('for(var d2=EDG;d2<NU-EDG;d2+=CS)')
-        .split('for(var c0=0;c0<NU;c0++)').join('for(var c0=EDG;c0<NU-EDG;c0++)')
-        .split('for(var c=0;c<NU;c++){var pts=fine[').join('for(var c=EDG;c<NU-EDG;c++){var pts=fine[').split('__CTRL__').join(JSON.stringify(g.a)).split('__OV__').join(JSON.stringify(g.b)).split('__CUT__').join(String(g.band[0]))
-        .split('__HINT__').join('""').split('__PHOTO__').join('null').split('__UV__').join('null');
-      var f = document.createElement('iframe'); f.title = m.t; f.setAttribute('srcdoc', html); holder.appendChild(f);
-    });
+    var mi = 2, dom = 0;
+    function show() {
+      var m = M[mi], c = m.c;
+      box.innerHTML = '<div class="seg sm cmpm">' + M.map(function (x, i) { return '<button data-i="' + i + '" class="' + (i === mi ? 'on' : '') + '">' + esc(x.t) + ' · ' + (x.c.length ? TSNShape.scoreFromRms(x.c.rms) + '%' : '–') + '</button>'; }).join('') + '</div>' +
+        '<p class="legend" style="margin:8px 0 12px">' + esc(m.d) + '</p>' +
+        (c.length ? '<div class="cv"><div class="cv3"><div class="cvtop"><span class="pills"><button class="pill2 a' + (dom === 0 ? ' on' : '') + '" data-d="0">' + esc(na) + '</button><button class="pill2 b' + (dom === 1 ? ' on' : '') + '" data-d="1">' + esc(nb) + '</button></span><b class="cvpc">Match ' + TSNShape.scoreFromRms(c.rms) + '%</b></div><div class="cvview"></div></div>' +
+          '<div class="cv2"><div class="cvl"><span>Side</span><span>Slide the dot to examine cross-sections</span></div><div class="cvside"></div><div class="cvline"></div><div class="cvl"><span>Cross section from selected dot</span><span class="cvcm"></span></div><div class="cvfront"></div><p class="legend cvmk"></p></div></div>'
+          : '<p class="legend">These two backs overlap by less than 30 cm with this method.</p>');
+      [].forEach.call(box.querySelectorAll('.cmpm [data-i]'), function (x) { x.onclick = function () { mi = +x.dataset.i; show(); }; });
+      if (!c.length) return;
+      var g = TSNShape.wholeGrids(c, A, B), sh = g && g.edge ? 1 : 0, sel = c.first; // sel: index into c.cuts
+      var v = box.querySelector('.cvview'), f = null;
+      if (g) {
+        f = document.createElement('iframe'); f.title = '3D comparison';
+        f.setAttribute('srcdoc', TSNView3d.buildViewer3dHtml(g.a, sel + sh, 'Drag to turn · tap a dot to pick a cut', null, undefined, g.b, g.band, g.edge));
+        f.onload = function () { try { if (dom) f.contentWindow.__dom(true); } catch (e) { /* not ready */ } };
+        v.appendChild(f);
+      }
+      var onMsg = function (ev) {
+        if (!f || !f.isConnected) { window.removeEventListener('message', onMsg); return; }
+        if (ev.source !== f.contentWindow) return;
+        var o; try { o = JSON.parse(ev.data); } catch (e) { return; }
+        if (o && o.t === 'cut') { var n = o.v - sh; if (n >= 0 && n < c.cuts.length && n !== sel) { sel = n; paint(false); } }
+      };
+      window.addEventListener('message', onMsg);
+      [].forEach.call(box.querySelectorAll('.pill2'), function (x) { x.onclick = function () { dom = +x.dataset.d; [].forEach.call(box.querySelectorAll('.pill2'), function (y) { y.classList.toggle('on', +y.dataset.d === dom); }); try { f.contentWindow.__dom(!!dom); } catch (e) { /* not ready */ } }; });
+      var marks = cmpMarks(c, A, B, ma, mb, m.an);
+      box.querySelector('.cvmk').innerHTML = marks ? 'T13–15 marks (red ' + esc(na) + ', yellow ' + esc(nb) + ') ' + (marks.apart < 0.25 ? 'on the same spot' : marks.apart.toFixed(1) + ' cm apart') + '. Compared over ' + Math.round(c.length) + ' cm (shaded).' + (!m.an && marks.apart > 5 ? ' <b style="color:#ff8a80">Marks more than 5 cm apart: check the fit or the marks.</b>' : '') : '';
+      function paint(to3d) {
+        box.querySelector('.cvside').innerHTML = cmpSide(c, sel, marks);
+        box.querySelector('.cvfront').innerHTML = cmpFront(c, sel);
+        var x = c.cuts[sel].x, rel = x - c.cuts[c.first].x;
+        box.querySelector('.cvcm').textContent = (sel < c.first || sel > c.first + c.a.length - 1 ? 'outside the compared stretch · ' : '') + (rel >= 0 ? '+' : '') + Math.round(rel) + ' cm from the first compared cut';
+        if (to3d && f) { try { f.contentWindow.__sel(sel + sh); } catch (e) { /* not ready */ } }
+        var svg = box.querySelector('.cvside svg'), drag = false;
+        var pick = function (ev) { var r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * 360; var best = 0, bd = 1e9; JSON.parse(svg.dataset.dx).forEach(function (dx, i) { var d = Math.abs(dx - px); if (d < bd) { bd = d; best = i; } }); if (best !== sel) { sel = best; paint(true); svg = box.querySelector('.cvside svg'); bind(); } };
+        var bind = function () {
+          svg.onpointerdown = function (ev) { drag = true; svg.setPointerCapture(ev.pointerId); pick(ev); };
+          svg.onpointermove = function (ev) { if (drag) pick(ev); };
+          svg.onpointerup = svg.onpointercancel = function () { drag = false; };
+        };
+        bind();
+      }
+      paint(false);
+    }
+    show();
   }
+  // where the two T13-15 marks sit on the side view, in the comparison's cm
+  function cmpMarks(c, A, B, ma, mb, anchored) {
+    var mid = Math.floor(A[0].length / 2), first = A.filter(function (r) { return r[mid][3] !== 0; })[0];
+    if (!first || !c.sideA.length || !c.sideB.length) return null;
+    var start = first[mid][0] - c.sideA[0].x, slide = anchored ? c.shift + (B[mb][mid][0] - A[ma][mid][0]) : c.shift;
+    var xa = A[ma][mid][0] - start, xb = B[mb][mid][0] - slide - start;
+    return { xa: xa, xb: xb, apart: Math.abs(xa - xb) };
+  }
+  // The app's side view (Contours.tsx SideContour, comparison case): both backs in full, the compared stretch shaded and
+  // drawn strong, a dot on every cut (fainter outside the stretch), the selected one orange; true to scale.
+  function cmpSide(c, sel, marks) {
+    var W = 360, TOP = 10, H = 150, X0 = 20, X1 = 340, ta = c.sideA, tb = c.sideB;
+    var ra = TSNShape.spineRuns(ta, 7.5), rb = TSNShape.spineRuns(tb);
+    var dots = c.cuts.map(function (q, i) { return { x: q.x, y: q.a ? yOn(ta, q.x) : yOn(tb, q.x), i: i }; });
+    var all = [].concat.apply([], ra).concat([].concat.apply([], rb)), ys = all.map(function (q) { return q.y; });
+    var x0 = Math.min.apply(null, all.map(function (q) { return q.x; })), x1 = Math.max(Math.max.apply(null, all.map(function (q) { return q.x; })), x0 + 1), span = x1 - x0;
+    var k = Math.min((X1 - X0) / span, (H - 40) / Math.max(Math.max.apply(null, ys) - Math.min.apply(null, ys), 1)), mid = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+    var px = function (x) { return X0 + (x - x0) * k + ((X1 - X0) - span * k) / 2; }, py = function (y) { return TOP + H / 2 - (y - mid) * k; };
+    var path = function (r) { return TSNShape.runsPath(r, function (q) { return { x: px(q.x), y: py(q.y) }; }); };
+    var bl = px(0), br = px(c.length), inBand = function (x) { return x >= -0.01 && x <= c.length + 0.01; };
+    var id = 'cb' + Math.random().toString(36).slice(2, 8);
+    return '<svg viewBox="0 ' + TOP + ' ' + W + ' ' + H + '" data-dx="' + JSON.stringify(dots.map(function (q) { return +px(q.x).toFixed(1); })) + '" style="width:100%;display:block;touch-action:none;cursor:pointer">' +
+      '<defs><clipPath id="' + id + '"><rect x="' + bl + '" y="' + TOP + '" width="' + Math.max(br - bl, 0) + '" height="' + H + '"/></clipPath></defs>' +
+      '<path d="M20 40H340M20 80H340M20 120H340M20 160H340M60 20V190M120 20V190M180 20V190M240 20V190M300 20V190" stroke="#fff" stroke-opacity="0.05"/>' +
+      '<rect x="' + bl + '" y="' + (TOP + 2) + '" width="' + Math.max(br - bl, 0) + '" height="' + (H - 4) + '" fill="#fff" fill-opacity="0.07"/>' +
+      '<path d="' + path(ra) + '" fill="none" stroke="#7acec4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.4"/>' +
+      '<path d="' + path(rb) + '" fill="none" stroke="#d69a7c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.4"/>' +
+      '<g clip-path="url(#' + id + ')"><path d="' + path(ra) + '" fill="none" stroke="#7acec4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="' + path(rb) + '" fill="none" stroke="#d69a7c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+      (marks ? '<circle cx="' + px(marks.xa) + '" cy="' + py(yOn(ta, marks.xa)) + '" r="4" fill="#e5322d" stroke="#fff" stroke-width="1"/><circle cx="' + px(marks.xb) + '" cy="' + py(yOn(tb, marks.xb)) + '" r="4" fill="#ffd23f" stroke="#fff" stroke-width="1"/>' : '') +
+      dots.map(function (q) { var on = q.i === sel; return '<circle cx="' + px(q.x).toFixed(1) + '" cy="' + py(q.y).toFixed(1) + '" r="' + (on ? 6.5 : 2.6) + '" fill="' + (on ? '#fa953d' : '#d6e9e0') + '" stroke="' + (on ? '#fff' : '#273c32') + '" stroke-width="' + (on ? 2 : 1) + '" opacity="' + (on || inBand(q.x) ? 1 : 0.4) + '"/>'; }).join('') +
+      '</svg>';
+  }
+  // The app's cross section (Contours.tsx FrontContour, comparison case): both backs at the selected cut, one scale for
+  // width and height and for every cut, lines broken where points are missing
+  function cmpFront(c, sel) {
+    var rowS = function (r) { return r.filter(function (q) { return q[3] !== 0; }).map(function (q) { return { x: q[2], y: q[1] }; }); };
+    var all = []; c.cuts.forEach(function (q) { [q.a, q.b].forEach(function (r) { if (r) rowS(r).forEach(function (p) { all.push(p.y); }); }); });
+    var k = Math.min(150 / 17, 170 / Math.max(Math.max.apply(null, all) - Math.min.apply(null, all), 1)), mid = (Math.min.apply(null, all) + Math.max.apply(null, all)) / 2;
+    var px = function (x) { return 180 + x * k; }, py = function (y) { return 125 - (y - mid) * k; };
+    var runs = function (s) {
+      var st = s.slice(1).map(function (p, i) { return p.x - s[i].x; }).filter(function (d) { return d > 1e-6; }), step = st.length ? Math.min.apply(null, st) : 0, out = [];
+      s.forEach(function (p) { var l = out[out.length - 1]; if (l && p.x - l[l.length - 1].x <= step * 1.5) l.push(p); else out.push([p]); });
+      return out.filter(function (r) { return r.length > 1; });
+    };
+    var path = function (s) { return runs(s).map(function (r) { return TSNShape.smoothPath(r.map(function (p) { return { x: px(p.x), y: py(p.y) }; })); }).join(' '); };
+    var q = c.cuts[Math.max(0, Math.min(c.cuts.length - 1, sel))], sa = q.a ? rowS(q.a) : [], sb = q.b ? rowS(q.b) : [];
+    var gid = 'fg' + Math.random().toString(36).slice(2, 8);
+    return '<svg viewBox="0 30 360 205" style="width:100%;display:block"><defs><pattern id="' + gid + '" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#fff" stroke-opacity="0.065"/></pattern></defs>' +
+      '<rect y="30" width="360" height="205" fill="url(#' + gid + ')"/><path d="M180 30V235" stroke="#fff" stroke-opacity="0.2" stroke-dasharray="5 5"/>' +
+      (sa.length ? '<path d="' + path(sa) + '" fill="none" stroke="#7acec4" stroke-width="2.5" stroke-linecap="round"/>' : '') +
+      (sb.length ? '<path d="' + path(sb) + '" fill="none" stroke="#d69a7c" stroke-width="2.5" stroke-linecap="round"/>' : '') + '</svg>';
+  }
+
 
   // ---- bottom bar: the decision on the scan you're on ----
   function drawDec(p) {
